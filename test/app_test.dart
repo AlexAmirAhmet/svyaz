@@ -49,8 +49,12 @@ void main() {
   test('все значки рисуются в поле 24×24', () {
     iconPaths.forEach((name, paths) {
       for (final p in paths) {
-        final box = parseSvgPath(p).getBounds();
-        expect(box.left >= -0.1 && box.top >= -0.1 && box.right <= 24.1 && box.bottom <= 24.1, isTrue, reason: '$name $box');
+        for (final line in parseSvgPath(p).computeMetrics()) {
+          for (var at = 0.0; at <= line.length; at += 0.5) {
+            final o = line.getTangentForOffset(at)!.position;
+            expect(o.dx >= 1 && o.dy >= 1 && o.dx <= 23 && o.dy <= 23, isTrue, reason: '$name $o');
+          }
+        }
       }
     });
     expect(channelIcons.values.every(iconPaths.containsKey), isTrue);
@@ -73,11 +77,11 @@ void main() {
   });
 
   test('номера приводятся к международному виду', () {
-    expect(internationalPhone('+993 00 000001'), '99300000001');
-    expect(internationalPhone('8 00 000001'), '99300000001');
-    expect(internationalPhone('00000001'), '99300000001');
-    expect(internationalPhone('00993 00 000001'), '99300000001');
-    expect(phoneKey('+993 00 000001'), phoneKey('8 00 000001'));
+    expect(internationalPhone('+993 10 000001'), '99310000001');
+    expect(internationalPhone('8 10 000001'), '99310000001');
+    expect(internationalPhone('10000001'), '99310000001');
+    expect(internationalPhone('00993 10 000001'), '99310000001');
+    expect(phoneKey('+993 10 000001'), phoneKey('8 10 000001'));
   });
 
   test('копия читается обратно без потерь, чужой файл отклоняется', () {

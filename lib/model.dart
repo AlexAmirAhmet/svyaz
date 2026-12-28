@@ -118,7 +118,7 @@ class AppData {
 
   List<Contact> get favoriteContacts => [
         for (final id in favorites)
-          if (byId(id) case final c?) c,
+          ?byId(id),
       ];
 
   /// Сначала избранное в своём порядке, потом остальные.

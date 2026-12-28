@@ -37,4 +37,16 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - run: flutter build apk --debug --target-platform android-arm64
+      - name: Ключ подписи
+        env:
+          SVYAZ_KEY: ${{ secrets.SVYAZ_KEY }}
+        run: bash tool/unpack_key.sh
+      # Та же сборка, что при выпуске, но никуда не публикуется
+      - run: flutter build apk --release --target-platform android-arm64
+      - name: Подпись
+        run: |
+          T="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          A=build/app/outputs/flutter-apk/app-release.apk
+          "$T/apksigner" verify --print-certs "$A" | grep SHA-256
+          "$T/aapt2" dump badging "$A" | grep -E "^package|dkVersion|application-label:|uses-permission"
+          ls -lh "$A"

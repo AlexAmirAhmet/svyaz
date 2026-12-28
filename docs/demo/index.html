@@ -64,7 +64,7 @@ main{padding:8px}
 #st .ask{height:auto;min-height:54px;flex-wrap:wrap;gap:8px;padding:9px 12px}#st .ask span{flex:1 1 100%}#st .ask button{flex:1;color:var(--t)}#st .ask .rd{color:var(--r)}
 .sm{--co:3;--gx:4px;--e:12px;--p:37px;--g:3px;--q2:11px;--bw:1.82px;--bo:.15;--w:1.6;--i:21px;--nw:400;--n:14px}
 .sm .li{display:grid;grid-template-columns:repeat(var(--co),minmax(0,1fr));gap:var(--e) var(--gx)}
-.sm .kc{display:block;margin:0}.sm .w,.sm .adv{display:none}.sm .r3 .lf{grid-auto-rows:var(--p)}
+.sm .kc{display:block;margin:0}.sm .w,.sm .adv:not(.op){display:none}.sm .r3 .lf{grid-auto-rows:var(--p)}
 #dm{border-top:1px solid var(--l)}
 #dm div{max-width:440px;margin:auto;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;padding:6px 8px 0}#dm div:last-child{padding-bottom:6px}
 #dm button{height:40px;border:1px solid var(--l);border-radius:6px;color:var(--s);font-size:13px}
@@ -74,6 +74,8 @@ main{padding:8px}
 #one .ot{display:grid;grid-template-columns:1fr 1fr;margin:0}
 #one .ot button{font-size:var(--i);min-height:0}#one .ot .nm{font-size:var(--n);overflow-wrap:anywhere;padding:0 4px}
 .ot .ph{color:var(--a)}.ot .one{grid-column:1/-1}
+.pl{box-shadow:inset 0 0 0 var(--bw) rgb(255 255 255/var(--bo));border-radius:var(--q2);color:var(--a);font-size:calc(var(--i)*1.3);display:grid;place-items:center}
+.pl svg{stroke-width:var(--w)}.pl:active{background:var(--v)}
 #hd{height:34px;flex:none;color:var(--s);font-size:12px;position:relative;touch-action:none}
 #hd::before{content:"";position:absolute;left:50%;top:5px;width:120px;margin-left:-60px;height:3px;border-radius:2px;background:var(--l)}
 #hd::after{content:"";position:absolute;left:50%;top:5px;width:0;margin-left:-60px;height:3px;border-radius:2px;background:var(--a)}
@@ -90,14 +92,20 @@ main{padding:8px}
 .fq{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--l)}
 .fq b{display:block;font-weight:400;font-size:15px}.fq span{color:var(--s)}
 .fq div:last-child{display:flex;gap:4px}.fq .fr{width:auto;padding:0 12px}.fr.bl{color:var(--a)}
+#ge{width:44px;height:36px;flex:none;border:1px solid var(--l);border-radius:var(--q);background:var(--b);color:var(--s);font-size:20px;display:grid;place-items:center}
+.vw{width:100%;min-height:52px;box-shadow:inset 0 0 0 var(--bw) rgb(255 255 255/var(--bo));border-radius:var(--q2);display:flex;align-items:center;gap:12px;padding:8px 14px;text-align:left;color:var(--t);font-size:15px}
+.vw small{display:block;font-size:13px;color:var(--s)}.vw b{flex:1;font-weight:400}.vw>svg{font-size:20px;color:var(--s)}.vw[aria-expanded=true]>svg{transform:rotate(180deg)}
+.vw[aria-pressed=true]{box-shadow:inset 0 0 0 var(--bw) var(--a);color:var(--a)}.vw:active{background:var(--v)}
+.vo{padding-left:14px}.mi{width:44px;height:34px;flex:none;color:var(--s)}.vw[aria-pressed=true] .mi{color:var(--a)}
+.ed .rg{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;height:44px;color:var(--s)}.ed .rg input{height:30px;padding:0;border:0;background:none;accent-color:var(--a)}.ed .rg output{color:var(--t)}
+.pl{position:relative;overflow:hidden}.pl::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--a)}.pl.ho::after{width:100%;transition:width 1.7s linear .3s}
 @media(prefers-reduced-motion:reduce){.nm.ho::after{transition:none}}
 </style></head><body>
-<header id="hh"><div class="se"><input id="q" type="search" placeholder="Поиск по всем" aria-label="Поиск по всем" autocomplete="off"><button id="ad" aria-label="Новый контакт"></button></div><div id="tb" role="tablist"></div></header>
+<header id="hh"><div class="se"><input id="q" type="search" placeholder="Поиск по всем" aria-label="Поиск по всем" autocomplete="off"><button id="ad" aria-label="Новый контакт"></button><button id="ge" aria-label="Настройки"></button></div><div id="tb" role="tablist"></div></header>
 <header id="hx" hidden><div id="eh"></div></header>
 <main id="m"></main><div id="bt"><div id="st" aria-live="polite"></div>
-<div id="dm"><div><button data-m="adv">Продвинутый</button><button data-m="sm">Упрощённый</button><button data-m="one">Одна страница</button></div><div><button data-m="fq">Показать предложение раз в неделю</button></div></div></div>
+</div>
 <div id="one" hidden><div id="og"></div><button id="hd" aria-label="Удерживай 2 секунды, чтобы открыть настройки вида"><span>Держи 2 секунды: настройки</span></button></div>
-<div class="sh" id="os" role="dialog" aria-label="Настройки вида" hidden></div>
 <div class="sh" id="fq" role="dialog" aria-label="Частые контакты" hidden></div>
 <script>
 {
@@ -122,7 +130,9 @@ const S={
 "star-off": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M3 3l18 18\" /> <path d=\"M10.012 6.016l1.981 -4.014l3.086 6.253l6.9 1l-4.421 4.304m.012 4.01l.588 3.426l-6.158 -3.245l-6.172 3.245l1.179 -6.873l-5 -4.867l6.327 -.917\" /></svg>",
 "address-book": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M20 6v12a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2\" /> <path d=\"M10 16h6\" /> <path d=\"M11 11a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /> <path d=\"M4 8h3\" /> <path d=\"M4 12h3\" /> <path d=\"M4 16h3\" /></svg>",
 "trash": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M4 7l16 0\" /> <path d=\"M10 11l0 6\" /> <path d=\"M14 11l0 6\" /> <path d=\"M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12\" /> <path d=\"M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3\" /></svg>",
-"check": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M5 12l5 5l10 -10\" /></svg>"
+"check": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M5 12l5 5l10 -10\" /></svg>",
+"settings": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065\" /> <path d=\"M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\" /></svg>",
+"chevron-down": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M6 9l6 6l6 -6\" /></svg>"
 };
 const C={call:['Первый номер','phone'],call2:['Второй номер','phone'],sms:['SMS','message'],wa:['WhatsApp','brand-whatsapp'],tg:['Telegram','brand-telegram'],imo:['IMO','message-circle'],mail:['Почта','mail'],ig:['Instagram','brand-instagram'],fb:['Facebook','brand-facebook'],vid:['Видеозвонок','video'],map:['Адрес на карте','map-pin'],web:['Сайт','world']};
 const O=Object.keys(C),T=['Уровень 2','Уровень 3','Родные','Другое','Избранное'];
@@ -140,12 +150,14 @@ const btn=(p,k,c)=>`<button class="${c}" data-k="${k}" data-i="${p.i}" aria-labe
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const card=p=>`<div class="kc ${p.c.length>8?"r3":""}"><div class="lf"><button class="nm" data-k="call" data-i="${p.i}">${esc(p.n)||'Имя'}</button>${p.ph.map((x,j)=>btn(p,j?'call2':'call',p.ph.length<2?'ph one':'ph')).join('')}</div><div class="w">${p.c.map(x=>btn(p,x.k,'')).join('')}</div></div>`;
 const cards=a=>a.length?`<div class="li">${a.map(card).join('')}</div>`:'<p class="mu">Ничего не найдено</p>';
-function stat(){if(!ac){$('st').innerHTML='';return}const n=esc((P[ac.i]||X[ac.i-1000]).n)+(ac.k==='call2'?', второй номер':'');$('st').innerHTML=`<div><span>${ac.m==='call'?'Вызов: '+n:ac.m==='sms'?'SMS: '+n:C[ac.k][0]+': '+n}</span><button id="en">${ac.m==='call'?'Завершить':'Закрыть'}</button></div>`}
+function stat(){if(!ac){$('st').innerHTML='';return}const n=esc(P[ac.i].n)+(ac.k==='call2'?', второй номер':'');$('st').innerHTML=`<div><span>${ac.m==='call'?'Вызов: '+n:ac.m==='sms'?'SMS: '+n:C[ac.k][0]+': '+n}</span><button id="en">${ac.m==='call'?'Завершить':'Закрыть'}</button></div>`}
 function draw(){
- $('hh').hidden=edt!==null;$('hx').hidden=edt===null;$('dm').hidden=edt!==null||vw==='one';
+ const on=vw==='one'&&edt===null&&!setp;$('one').hidden=!on;$('hh').inert=m.inert=on;document.body.style.overflow=on?'hidden':'';if(on)page();
+ const sub=edt!==null||setp;$('hh').hidden=sub;$('hx').hidden=!sub;
  $('tb').innerHTML=T.map((x,i)=>`<button role="tab" data-t="${i}" aria-selected="${!q&&tab===i}">${x}</button>`).join('');
  let h;
  if(edt!==null){edit();return}
+ if(setp){sett();return}
  if(q)h=cards(P.filter(p=>p&&p.n.toLowerCase().includes(q)));
  else if(tab<4)h=cards(P.filter(p=>p&&p.t===tab));
  else if(!ord)h=`<div class="br"><span>Контактов: ${my.length}</span><button class="sb" data-a="ord">Изменить порядок</button></div>`+(my.length?cards(my.map(i=>P[i])):'<p class="mu">Добавь сюда первого человека</p>');
@@ -158,6 +170,7 @@ let tp=null,tk='',ho=null,hb=null,skip=false,x0=0,y0=0;
 const stop=()=>{clearTimeout(ho);if(hb){hb.classList.remove('ho');hb=null}};
 m.addEventListener('click',e=>{
  if(skip){skip=false;return}
+ if(setp)return;
  if(edt!==null)return;const b=e.target.closest('button');if(!b)return;const d=b.dataset,j=+d.j;
  if(d.a){
   if(d.a==='ord'){ord=!ord;scrollTo(0,0)}
@@ -173,7 +186,7 @@ m.addEventListener('click',e=>{
  clearTimeout(tp);tk=id;tp=setTimeout(()=>{tp=null;act(i,k,'call')},320)
 });
 m.addEventListener('pointerdown',e=>{stop();skip=false;const b=e.target.closest('.nm');if(!b||edt!==null)return;hb=b;x0=e.clientX;y0=e.clientY;b.classList.add('ho');
- ho=setTimeout(()=>{skip=true;clearTimeout(tp);tp=null;stop();open(P[+b.dataset.i])},2000)});
+ ho=setTimeout(()=>{skip=true;clearTimeout(tp);tp=null;stop();lift();open(P[+b.dataset.i])},2000)});
 addEventListener('pointermove',e=>{if(hb&&Math.hypot(e.clientX-x0,e.clientY-y0)>12)stop()});
 for(const v of['pointerup','pointercancel'])addEventListener(v,stop);
 document.addEventListener('contextmenu',e=>{if(e.target.closest('button'))e.preventDefault()});
@@ -181,16 +194,17 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest('button'))e.prev
 let sx=0,sy=0,sw=0,one=false;
 const side=(dx,dy)=>Math.abs(dy)<1.7*Math.abs(dx);
 m.addEventListener('touchstart',e=>{one=e.touches.length===1;sw=0;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
-m.addEventListener('touchmove',e=>{if(!one||ord||edt!==null)return;const t=e.touches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(!sw&&Math.hypot(dx,dy)>6)sw=side(dx,dy)?1:2;if(sw===1&&e.cancelable)e.preventDefault()},{passive:false});
-m.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(!one||ord||edt!==null||q||Math.abs(dx)<55||!side(dx,dy))return;const d=dx>0?1:-1,n=(tab+d+5)%5;go(n);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)m.animate([{transform:`translateX(${-60*d}px)`,opacity:.2},{transform:'none',opacity:1}],{duration:180,easing:'ease-out'})},{passive:true});
+m.addEventListener('touchmove',e=>{if(!one||setp||ord||edt!==null)return;const t=e.touches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(!sw&&Math.hypot(dx,dy)>6)sw=side(dx,dy)?1:2;if(sw===1&&e.cancelable)e.preventDefault()},{passive:false});
+m.addEventListener('touchend',e=>{if(setp)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(!one||ord||edt!==null||q||Math.abs(dx)<55||!side(dx,dy))return;const d=dx>0?1:-1,n=(tab+d+5)%5;go(n);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)m.animate([{transform:`translateX(${-60*d}px)`,opacity:.2},{transform:'none',opacity:1}],{duration:180,easing:'ease-out'})},{passive:true});
 m.style.minHeight='calc(100vh - 92px)';
 $('st').addEventListener('click',e=>{if(e.target.closest('#en')){ac=null;stat()}});
 $('tb').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.t)});
 $('q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();edt=null;draw();scrollTo(0,0)});
 // ---------- Страница редактуры ----------
-let D=null,D0='',ask='';
-const PB='Контакт 16';
-function open(p){const f=p?my.includes(p.i):tab===4;D=p?JSON.parse(JSON.stringify({...p,f})):{i:-1,n:'',r:'',t:tab<4?tab:3,ph:[''],c:[{k:'sms',v:'n1'}],f};D0=JSON.stringify(D);ask='';ac=null;ord=false;edt=D.i;draw();scrollTo(0,0)}
+let setp=false;
+let D=null,D0='',ask='',more=false;
+
+function open(p){const f=p?my.includes(p.i):vw!=='one'&&tab===4;D=p?JSON.parse(JSON.stringify({...p,f})):{i:-1,n:'',r:'',t:vw!=='one'&&tab<4?tab:3,ph:[''],c:[{k:'sms',v:'n1'}],f};D0=JSON.stringify(D);ask='';more=false;ac=null;ord=false;edt=D.i;draw();scrollTo(0,0)}
 function close(){edt=null;D=null;ask='';$('st').innerHTML='';draw();scrollTo(0,0)}
 const pv=()=>{const e=$('pv');if(e)e.innerHTML='<div class="li">'+card({...D,ph:D.ph.filter((x,j)=>!j||x.trim())})+'</div>'};
 function val(x,j){
@@ -203,7 +217,7 @@ function edit(){
 <h3>Человек</h3><div class="col">${D.i<0?`<button class="fr" data-e="book">${ico('address-book')}Взять из телефонной книги</button>`:''}<input class="in" id="f-n" value="${esc(D.n)}" placeholder="Имя" aria-label="Имя" aria-describedby="e-n" autocomplete="off"><input class="in" id="f-r" value="${esc(D.r)}" placeholder="Должность" aria-label="Должность" autocomplete="off"></div><div class="er" id="e-n" aria-live="polite"></div>
 <h3>Телефоны</h3><div class="col"><input class="in" id="f-0" data-p="0" type="tel" value="${esc(D.ph[0])}" placeholder="Номер 1" aria-label="Номер 1" aria-describedby="e-p">${D.ph.length>1?`<div class="rp"><input class="in" id="f-1" data-p="1" type="tel" value="${esc(D.ph[1])}" placeholder="Номер 2" aria-label="Номер 2"><button class="fr" data-e="p-" aria-label="Убрать номер 2">${ico('x')}</button></div>`:`<button class="fr" data-e="p+">${ico('plus')}Второй номер</button>`}</div><div class="er" id="e-p" aria-live="polite"></div>
 <h3>Вкладка</h3><div class="col"><div class="t2">${T.slice(0,4).map((x,j)=>`<button class="fr" data-e="t" data-j="${j}" aria-pressed="${D.t===j}">${x}</button>`).join('')}</div><button class="fr" data-e="f" aria-pressed="${D.f}">${ico('star')}Показывать в избранном</button></div>
-<div class="adv"><h3>Значки</h3><div class="g5">${Z.map(k=>`<button class="fr" data-e="c" data-c="${k}" aria-pressed="${D.c.some(x=>x.k===k)}" aria-label="${C[k][0]}">${ico(C[k][1])}</button>`).join('')}</div>
+<button class="fr mo" data-e="m" aria-pressed="${more}" style="margin-top:20px">Мессенджеры и другие значки</button><div class="adv ${more?'op':''}"><h3>Значки</h3><div class="g5">${Z.map(k=>`<button class="fr" data-e="c" data-c="${k}" aria-pressed="${D.c.some(x=>x.k===k)}" aria-label="${C[k][0]}">${ico(C[k][1])}</button>`).join('')}</div>
 ${D.c.length?`<h3>Куда ведёт значок и порядок</h3><div class="col">${D.c.map((x,j)=>`<div class="rw">${ico(C[x.k][1])}${val(x,j)}<button class="fr" data-e="u" data-j="${j}" aria-label="Выше: ${C[x.k][0]}">${ico('arrow-up')}</button><button class="fr" data-e="x" data-j="${j}" aria-label="Убрать: ${C[x.k][0]}">${ico('x')}</button></div>`).join('')}</div>`:''}</div>
 ${D.i<0?'':`<button class="fr dl" data-e="del">${ico('trash')}Удалить контакт</button>`}</div>`;
  pv();bar()}
@@ -222,12 +236,13 @@ function onE(e){
  if(a==='drop'){close();return}if(a==='save'){save();return}
  if(a==='del'){ask='del';bar();return}if(a==='no'){ask='';bar();return}
  if(a==='yes'){my=my.filter(x=>x!==D.i);P[D.i]=null;keep();close();return}
- if(a==='book'){D.n=PB;D.ph[0]='+993 00 000071'}
+ if(a==='book'){D.n='Контакт '+(P.length+1);D.ph[0]='+993 00 000071'}
  if(a==='p+')D.ph.push('');
  if(a==='p-'){D.ph.length=1;D.c.forEach(x=>{if(x.v==='n2')x.v='n1'})}
  if(a==='t')D.t=j;if(a==='f')D.f=!D.f;
  if(a==='c'){const k=b.dataset.c,z=D.c.findIndex(x=>x.k===k);z>-1?D.c.splice(z,1):D.c.push({k,v:BY.includes(k)?'n1':''})}
  if(a==='x')D.c.splice(j,1);
+ if(a==='m')more=!more;
  if(a==='u'&&j>0)[D.c[j-1],D.c[j]]=[D.c[j],D.c[j-1]];
  edit();scrollTo(0,y);if(a==='p+')$('f-1').focus({preventScroll:true})}
 for(const z of[m,$('eh'),$('st')])z.addEventListener('click',onE);
@@ -246,9 +261,6 @@ let vw='one';try{vw={adv:'adv',sm:'sm',one:'one'}[localStorage.getItem('view')]|
 // Среднее между продвинутым и упрощённым: рамка 5/15, значки 1.8/20.5, имя 400/14, высота 37, зазор 3.5, углы 11, вбок 4, между рядами 13.5
 const MD={p:37,g:3.5,q:11,i:20.5,n:14,gx:4,gy:13.5};
 let rows=8;try{const v=+localStorage.getItem('rows');if(v>=3&&v<=9)rows=v}catch(e){}
-// заполнители нужны только демо, чтобы показать полный экран
-const X=Array.from({length:27},(_,j)=>({i:1000+j,n:'Контакт '+(20+j),ph:j%3===1?['1']:['1','2']}));
-$('os').innerHTML=`<div class="rr" style="margin:6px 0 4px"><button class="fr" data-m="adv">Продвинутый</button><button class="fr" data-m="sm">Упрощённый</button><button class="fr" data-o="x" aria-pressed="true">Одна страница</button></div><label style="grid-template-columns:auto 1fr auto">Рядов вниз<input type="range" id="r-r" min="3" max="9" step="1" aria-label="Рядов вниз"><output id="o-r"></output></label>`;
 let mh=0,mw=0;
 function metrics(){
  if(innerWidth!==mw){mw=innerWidth;mh=0}mh=Math.max(mh,innerHeight); // клавиатура не должна менять размеры
@@ -257,35 +269,55 @@ function metrics(){
 addEventListener('resize',metrics);
 function page(){
  metrics();
- const N=rows*3,a=my.map(i=>P[i]).concat(P.filter(p=>p&&!my.includes(p.i)),X).slice(0,N);
- $('og').style.cssText=`grid-template-columns:repeat(3,minmax(0,1fr));gap:${MD.gy}px ${MD.gx}px`;
- $('og').innerHTML=a.map(p=>`<div class="kc ot" style="gap:${MD.g}px;grid-template-rows:repeat(2,minmax(0,1fr))"><button class="nm" data-k="call" data-i="${p.i}">${esc(p.n)}</button>${p.ph.map((x,j)=>btn(p,j?'call2':'call',p.ph.length<2?'ph one':'ph')).join('')}</div>`).join('');
- $('r-r').value=rows;$('o-r').textContent=rows+', людей '+N;
+ const N=rows*3,a=my.map(i=>P[i]).concat(P.filter(p=>p&&!my.includes(p.i))).slice(0,N);
+ $('og').style.cssText=`grid-template-columns:repeat(3,minmax(0,1fr));gap:${MD.gy}px ${MD.gx}px;grid-template-rows:repeat(${rows},minmax(0,1fr))`;
+ $('og').innerHTML=a.map(p=>`<div class="kc ot" style="gap:${MD.g}px;grid-template-rows:repeat(2,minmax(0,1fr))"><button class="nm" data-k="call" data-i="${p.i}">${esc(p.n)}</button>${p.ph.map((x,j)=>btn(p,j?'call2':'call',p.ph.length<2?'ph one':'ph')).join('')}</div>`).join('')+(a.length<N?`<button class="pl" data-a="new" aria-label="Новый контакт">${ico('plus')}</button>`:'');
  try{localStorage.setItem('rows',rows)}catch(e){}
 }
-new ResizeObserver(()=>{if(vw==='one')page()}).observe($('one'));
-function look(){
- metrics();
- document.documentElement.classList.toggle('sm',vw!=='adv');$('one').hidden=vw!=='one';$('os').hidden=vw!=='one';$('hh').inert=m.inert=vw==='one';
- $('dm').hidden=vw==='one'||edt!==null;document.body.style.overflow=vw==='one'?'hidden':'';
- $('dm').querySelectorAll('[data-m]').forEach(b=>{if(b.dataset.m!=='fq')b.setAttribute('aria-pressed',b.dataset.m===vw)});
- if(vw==='one')page();try{localStorage.setItem('view',vw)}catch(e){}
-}
-function view(v){if(v==='fq'){freq();return}vw=v;ac=null;edt=null;draw();look();scrollTo(0,0)}
-$('dm').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)view(b.dataset.m)});
-$('os').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.m){view(d.m);return}if(d.o)$('os').hidden=true});
-$('os').addEventListener('input',e=>{rows=+e.target.value;page()});
-// на одной странице один тап сразу звонит, без ожидания второго
-$('og').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(!$('os').hidden){$('os').hidden=true;return}act(+b.dataset.i,b.dataset.k,'call')});
-let hh=null;const hs=()=>{clearTimeout(hh);$('hd').classList.remove('ho')},ho1=()=>{hs();ac=null;stat();$('os').hidden=false;$('os').scrollTop=0};
-// пока палец не отпущен, панель не принимает нажатия
-const guard=()=>{$('os').style.pointerEvents='none';const f=()=>{removeEventListener('pointerup',f);removeEventListener('pointercancel',f);setTimeout(()=>$('os').style.pointerEvents='',350)};addEventListener('pointerup',f);addEventListener('pointercancel',f)};
+new ResizeObserver(()=>{if(vw==='one'&&!$('one').hidden)page()}).observe($('one'));
+function look(){metrics();document.documentElement.classList.toggle('sm',vw!=='adv');try{localStorage.setItem('view',vw)}catch(e){}}
+// ---------- Настройки: виды экрана спрятаны здесь ----------
+const NS=[['Карточки','Плитки','Панель'],['Полный','Компактный','Пульт'],['Pro','Lite','Dial']];
+const VD={adv:'Имя, номера и мессенджеры',sm:'Только имя и номера, со вкладками',one:'Все на одном экране, без вкладок'};
+let ns=0,vo=false,lg='Русский',sg=true;
+const VK=['adv','sm','one'],box=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5"/>`;
+const T3=y=>[0,15,30].map(x=>box(x+.5,y,13,5)+box(x+.5,y+6.5,6,5)+box(x+7.5,y+6.5,6,5)).join('');
+const MI={adv:[0,17].map(y=>box(.5,y+1,13,6)+box(.5,y+8.5,13,6)+[15,22.5,30,37.5].map(x=>box(x,y+1,6,6)).join('')).join(''),sm:'<path d="M1 3.5h42" stroke-dasharray="6 3"/>'+T3(9)+T3(22),one:T3(0.8)+T3(20.5)};
+const mini=k=>`<svg class="mi" viewBox="0 0 44 34" fill="none" stroke="currentColor" aria-hidden="true">${MI[k]}</svg>`;
+function sett(){
+ $('eh').innerHTML=`<button data-s="back" aria-label="Назад">${ico('arrow-left')}</button><span>Настройки</span><span></span>`;
+ const c=VK.indexOf(vw),btn=(t,a,on,i)=>`<button class="fr" data-s="${a}"${on===undefined?'':` aria-pressed="${on}"`}>${i?ico(i):''}${t}</button>`;
+ m.innerHTML=`<div class="ed"><h3 style="margin-top:6px">Экран</h3><div class="col"><button class="vw" data-s="vo" aria-expanded="${vo}">${mini(vw)}<b>Вид экрана<small>${NS[ns][c]}</small></b>${ico('chevron-down')}</button>${vo?`<div class="col vo">${VK.map((k,i)=>`<button class="vw" data-s="v" data-k="${k}" aria-pressed="${k===vw}">${mini(k)}<b>${NS[ns][i]}<small>${VD[k]}</small></b></button>`).join('')}</div>`:''}</div>
+${vw==='one'?`<label class="rg">Рядов вниз<input type="range" id="r-r" min="3" max="9" step="1" value="${rows}" aria-label="Рядов вниз"><output id="o-r">${rows}, мест ${rows*3}</output></label>`:''}
+<h3>Язык</h3><div class="t2">${['Русский','Türkmençe','English','Oʻzbekcha'].map(x=>`<button class="fr" data-s="lg" data-k="${x}" aria-pressed="${x===lg}">${x}</button>`).join('')}</div>
+<h3>Частые контакты</h3><div class="col">${btn('Предлагать раз в неделю','sg',sg)}${btn('Показать сейчас','fq',undefined,'phone')}</div>
+<h3>Резервная копия</h3><div class="col">${btn('Сохранить в файл','no',undefined,'arrow-down')}${btn('Восстановить из файла','no',undefined,'arrow-up')}</div></div>`}
+function openSet(){setp=true;vo=false;ac=null;draw();scrollTo(0,0)}
+function onS(e){
+ const b=e.target.closest('[data-s]');if(!b||!setp)return;const a=b.dataset.s,k=b.dataset.k,y=scrollY;
+ if(a==='back'){setp=false;look();draw();scrollTo(0,0);return}
+ if(a==='fq'){freq();return}
+ if(a==='no'){$('st').innerHTML='<div><span>В демо файлов нет, в приложении это работает</span></div>';setTimeout(()=>{$('st').innerHTML=''},2200);return}
+ if(a==='vo')vo=!vo;if(a==='v'){vw=k;vo=false;look()}if(a==='lg')lg=k;if(a==='sg')sg=!sg;if(a==='ns'){ns=+k;try{localStorage.setItem('names',ns)}catch(e){}}
+ draw();scrollTo(0,y)}
+m.addEventListener('click',onS);$('eh').addEventListener('click',onS);
+m.addEventListener('input',e=>{if(e.target.id==='r-r'){rows=+e.target.value;$('o-r').textContent=rows+', мест '+rows*3;metrics();try{localStorage.setItem('rows',rows)}catch(x){}}});
+$('ge').innerHTML=ico('settings');$('ge').addEventListener('click',openSet);
+// Одна страница: короткий тап сразу звонит, имя 2 секунды — редактура, отпустил раньше — ничего, плюс — новый контакт
+let ot=null,od=0,ob=null,oskip=false;
+// пока палец не отпущен, открывшаяся страница не принимает нажатия
+function lift(){const E=document.documentElement;E.style.pointerEvents='none';const f=()=>{removeEventListener('pointerup',f);removeEventListener('pointercancel',f);setTimeout(()=>E.style.pointerEvents='',350)};addEventListener('pointerup',f);addEventListener('pointercancel',f)}
+const oend=()=>{clearTimeout(ot);if(ob){ob.classList.remove('ho');ob=null}};
+$('og').addEventListener('pointerdown',e=>{oend();oskip=false;od=Date.now();const b=e.target.closest('.nm,.pl');if(!b)return;ob=b;b.classList.add('ho');ot=setTimeout(()=>{oskip=true;const i=+b.dataset.i,nw=b.dataset.a==='new';oend();lift();open(nw?null:P[i])},2000)});
+for(const v of['pointerup','pointercancel','pointerleave'])$('og').addEventListener(v,oend);
+$('og').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||oskip)return;if(b.dataset.a==='new'){if(!e.detail)open(null);return}if(e.detail&&b.classList.contains('nm')&&Date.now()-od>600)return;act(+b.dataset.i,b.dataset.k,'call')});
+document.getElementById('one').addEventListener('contextmenu',e=>e.preventDefault());
+let hh=null;const hs=()=>{clearTimeout(hh);$('hd').classList.remove('ho')},ho1=()=>{hs();openSet()},guard=lift;
 $('hd').addEventListener('pointerdown',()=>{hs();$('hd').classList.add('ho');hh=setTimeout(()=>{guard();ho1()},2000)});
 for(const v of['pointerup','pointercancel','pointerleave'])$('hd').addEventListener(v,hs);
 $('hd').addEventListener('click',e=>{if(e.detail===0)ho1()});
 // ---------- Частые контакты раз в неделю (числа звонков придуманы для демо) ----------
-const Q=[{i:10,k:14},{n:'Контакт 14',ph:['+993 00 0000081'],k:11},{i:12,k:9},{n:'Контакт 15',ph:['+993 00 0000091','+993 00 0000092'],k:6}];
+const Q=[{i:10,k:14},{n:'Контакт 34',ph:['+993 00 0000081'],k:11},{i:12,k:9},{n:'Контакт 35',ph:['+993 00 0000091','+993 00 0000092'],k:6}];
 const calls=k=>k+(k%10===1&&k%100!==11?' звонок':k%10>1&&k%10<5&&(k%100<10||k%100>20)?' звонка':' звонков');
 function freq(){
  const a=Q.filter(x=>x.st||x.i===undefined||P[x.i]&&!my.includes(x.i)),w=a.filter(x=>!x.st);
@@ -293,10 +325,10 @@ function freq(){
  $('fq').hidden=false}
 function qadd(x){if(x.i===undefined){x.nw=1;x.i=P.length;P.push({i:x.i,n:x.n,r:'',t:3,ph:x.ph,c:[{k:'sms',v:'n1'}]})}if(!my.includes(x.i))my.push(x.i);x.st='add'}
 $('fq').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const a=b.dataset.q,x=Q[b.dataset.j];
- if(a==='ok'){$('fq').hidden=true;if(Q.some(x=>x.st==='add')&&vw!=='one')go(4);return}
+ if(a==='ok'){$('fq').hidden=true;if(Q.some(x=>x.st==='add')){setp=false;if(vw!=='one')go(4);else draw()}return}
  if(a==='add')qadd(x);if(a==='no')x.st='no';if(a==='all')Q.filter(x=>!x.st&&(x.i===undefined||P[x.i]&&!my.includes(x.i))).forEach(qadd);
  if(a==='un'){if(x.st==='add'){my=my.filter(i=>i!==x.i);if(x.nw){P[x.i]=null;delete x.i;delete x.nw}}delete x.st}
- keep();draw();if(vw==='one')page();freq()});
+ keep();draw();freq()});
 look();
 const start=d=>{if(d&&d.P){({P,my,tab,D,D0,edt}=d)}draw();look();room()};
 window.claude?.hot?.snapshot?.(()=>({P,my,tab,D,D0,edt}));

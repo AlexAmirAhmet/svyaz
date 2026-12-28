@@ -349,7 +349,7 @@ class BarButton extends StatelessWidget {
           minimumSize: const Size(0, 36),
           padding: const EdgeInsets.symmetric(horizontal: 12),
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w400),
+          textStyle: const TextStyle(fontFamily: 'Roboto', fontSize: 14, fontWeight: FontWeight.w400),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(6),
             side: BorderSide(color: accent ? AppColors.blue : AppColors.line),
@@ -382,6 +382,15 @@ class SquareButton extends StatelessWidget {
         ),
       );
 }
+
+/// Отступы поля ввода, чтобы рамка занимала ровно [height].
+EdgeInsets inputPadding(BuildContext context, double height, double side) {
+  final line = MediaQuery.textScalerOf(context).scale(15) * 1.2;
+  return EdgeInsets.symmetric(horizontal: side, vertical: height > line ? (height - line) / 2 : 0);
+}
+
+const inputStyle = TextStyle(fontSize: 15, height: 1.2, color: AppColors.text);
+const hintStyle = TextStyle(fontSize: 15, height: 1.2, color: Color(0xFF7D8691));
 
 class SectionTitle extends StatelessWidget {
   const SectionTitle(this.text, {super.key, this.top = 20});
@@ -428,7 +437,7 @@ Future<bool?> ask(BuildContext context, {required String text, required String y
                           foregroundColor: AppColors.red,
                           minimumSize: const Size(0, 36),
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w400),
+                          textStyle: const TextStyle(fontFamily: 'Roboto', fontSize: 14, fontWeight: FontWeight.w400),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(6),
                             side: const BorderSide(color: AppColors.line),

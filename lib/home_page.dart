@@ -385,15 +385,16 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                     key: const Key('search'),
                     controller: _search,
                     textAlignVertical: TextAlignVertical.center,
-                    style: const TextStyle(fontSize: 15, color: AppColors.text),
+                    style: inputStyle,
+                    strutStyle: const StrutStyle(fontSize: 15, height: 1.2, forceStrutHeight: true),
                     onChanged: (_) => setState(() => _ordering = false),
                     decoration: InputDecoration(
                       isDense: true,
                       filled: true,
                       fillColor: AppColors.back,
                       hintText: t('search'),
-                      hintStyle: const TextStyle(fontSize: 15, color: Color(0xFF7D8691)),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 11),
+                      hintStyle: hintStyle,
+                      contentPadding: inputPadding(context, 36, 11),
                       suffixIconConstraints: const BoxConstraints.tightFor(width: 40, height: 36),
                       suffixIcon: _query.isEmpty
                           ? null
@@ -572,6 +573,14 @@ class HoldStrip extends StatelessWidget {
         border: 0,
         color: Colors.transparent,
         onHold: onHold,
-        child: Text(text, textScaler: TextScaler.noScaling, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Container(
+            width: 120,
+            height: 3,
+            margin: const EdgeInsets.only(bottom: 4),
+            decoration: BoxDecoration(color: AppColors.line, borderRadius: BorderRadius.circular(2)),
+          ),
+          Text(text, textScaler: TextScaler.noScaling, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+        ]),
       );
 }

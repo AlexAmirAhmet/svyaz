@@ -15,11 +15,10 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "tm.svyaz.svyaz"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        minSdk = maxOf(26, flutter.minSdkVersion)
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
         // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
@@ -29,11 +28,23 @@ android {
         versionName = flutter.versionName
     }
 
+    // Ключ подписи приходит из секретов GitHub, в репозитории его нет.
+    val keyFile = System.getenv("SVYAZ_KEY_FILE")
+    signingConfigs {
+        if (keyFile != null) {
+            create("release") {
+                storeFile = file(keyFile)
+                storePassword = System.getenv("SVYAZ_KEY_PASSWORD")
+                keyAlias = "svyaz"
+                keyPassword = System.getenv("SVYAZ_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Без ключа выпускная сборка остаётся неподписанной, поставить её нельзя.
+            signingConfig = if (keyFile != null) signingConfigs.getByName("release") else null
         }
     }
 }

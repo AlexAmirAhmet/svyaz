@@ -323,7 +323,7 @@ class _EditPageState extends State<EditPage> {
             isDense: true,
             dropdownColor: AppColors.panel,
             iconSize: 0,
-            style: const TextStyle(fontSize: 15, color: AppColors.text),
+            style: const TextStyle(fontFamily: 'Roboto', fontSize: 15, color: AppColors.text),
             items: [
               DropdownMenuItem(value: 'n1', child: Text('${t(x.kind)}: ${t('phone1')}', overflow: TextOverflow.ellipsis)),
               if (_second || x.value == 'n2')
@@ -356,13 +356,14 @@ class _EditPageState extends State<EditPage> {
         keyboardType: phone ? TextInputType.phone : TextInputType.text,
         textCapitalization: phone || hint == t('mailHint') ? TextCapitalization.none : TextCapitalization.sentences,
         textAlignVertical: TextAlignVertical.center,
-        style: const TextStyle(fontSize: 15, color: AppColors.text),
+        style: inputStyle,
+        strutStyle: const StrutStyle(fontSize: 15, height: 1.2, forceStrutHeight: true),
         onChanged: (_) => setState(() => onChanged?.call()),
         decoration: InputDecoration(
           isDense: true,
           hintText: hint,
-          hintStyle: const TextStyle(fontSize: 15, color: Color(0xFF7D8691)),
-          contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+          hintStyle: hintStyle,
+          contentPadding: inputPadding(context, m.cell, 12),
           enabledBorder: border,
           focusedBorder: border.copyWith(borderSide: BorderSide(width: m.border, color: AppColors.blue)),
         ),

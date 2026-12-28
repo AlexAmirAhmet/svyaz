@@ -580,7 +580,10 @@ class HoldStrip extends StatelessWidget {
             margin: const EdgeInsets.only(bottom: 4),
             decoration: BoxDecoration(color: AppColors.line, borderRadius: BorderRadius.circular(2)),
           ),
-          Text(text, textScaler: TextScaler.noScaling, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(text, maxLines: 1, textScaler: TextScaler.noScaling, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+          ),
         ]),
       );
 }

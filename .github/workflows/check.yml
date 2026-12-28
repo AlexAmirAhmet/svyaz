@@ -1,0 +1,40 @@
+# Проверка кода в рабочей ветке: анализ, тесты, снимки экранов, пробная сборка. Ничего не выпускает.
+name: check
+on:
+  push:
+    branches: [app]
+permissions:
+  contents: write
+concurrency:
+  group: check
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.4
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test test/app_test.dart
+        if: success() || failure()
+      - run: flutter test --update-goldens test/screens_test.dart
+        if: success() || failure()
+      # Снимки уходят в отдельную ветку shots, в ней только картинки с условными людьми
+      - name: shots
+        if: success() || failure()
+        run: |
+          [ -d test/shots ] || exit 0
+          cp -r test/shots /tmp/shots && cd /tmp/shots && git init -q -b shots
+          git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
+          git add -A && git commit -qm "Снимки ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" shots
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: flutter build apk --debug --target-platform android-arm64

@@ -1,2 +1,10 @@
-# svyaz
-Quick contacts
+# Связь
+
+Быстрый доступ к нужным контактам: звонок одним тапом. Android, Flutter.
+
+Контакты хранятся только в телефоне, доступа в интернет у приложения нет.
+
+- Выпуски: раздел Releases
+- Утверждённое демо: ветка `demo`, `docs/demo/index.html`
+- Задачи: `TASKS.md`
+- Значки: [Tabler Icons](https://tabler.io/icons), лицензия MIT

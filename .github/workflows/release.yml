@@ -1,0 +1,39 @@
+# Выпуск: каждый push в main проверяется, собирается, подписывается и попадает в Releases.
+name: release
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+concurrency:
+  group: release
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.4
+          cache: true
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test test/app_test.dart
+      - name: Ключ подписи
+        env:
+          SVYAZ_KEY: ${{ secrets.SVYAZ_KEY }}
+        run: bash tool/unpack_key.sh
+      - run: flutter build apk --release --target-platform android-arm64 --build-number ${{ github.run_number }}
+      - name: Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs "$APK" | grep SHA-256
+          cp "$APK" "svyaz-${{ github.run_number }}.apk"
+          gh release create "build-${{ github.run_number }}" "svyaz-${{ github.run_number }}.apk" --target "$GITHUB_SHA" --title "Связь, сборка ${{ github.run_number }}" --notes "APK для Android 8 и новее, 64 бита"

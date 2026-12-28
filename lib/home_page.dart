@@ -101,8 +101,10 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     onChannel: (c, x) => _open(x.kind, c.target(x)),
   );
 
-  // На «Одной странице» тап звонит сразу, без ожидания второго.
-  late final _pageActions = PersonActions(onCall: _call, onSms: null, onEdit: null, onChannel: null);
+  // На «Панели» тап звонит сразу, без ожидания второго, имя 2 секунды — редактура.
+  late final _pageActions = PersonActions(onCall: _call, onSms: null, onEdit: _edit, onChannel: null);
+
+  bool get _onPage => _data.view == AppView.page && !_broken;
 
   // ---- Редактура ----
 
@@ -118,14 +120,14 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   Future<void> _edit(Contact? c) async {
     FocusManager.instance.primaryFocus?.unfocus();
     final isNew = c == null;
-    final contact = c ?? Contact(id: _data.nextId(), tab: _tab < 4 ? _tab : 3, channels: [Channel('sms', 'n1')]);
+    final contact = c ?? Contact(id: _data.nextId(), tab: !_onPage && _tab < 4 ? _tab : 3, channels: [Channel('sms', 'n1')]);
     final result = await Navigator.push<EditResult>(
       context,
       MaterialPageRoute(
         builder: (_) => EditPage(
           contact: contact,
           isNew: isNew,
-          favorite: isNew ? _tab == 4 : _data.favorites.contains(contact.id),
+          favorite: isNew ? !_onPage && _tab == 4 : _data.favorites.contains(contact.id),
           m: _metrics(context),
           lang: _data.lang,
           advanced: _data.view == AppView.advanced,
@@ -236,48 +238,6 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     );
   }
 
-  Future<void> _pageSheet() => showModalBottomSheet<void>(
-        context: context,
-        backgroundColor: AppColors.panel,
-        barrierColor: Colors.transparent,
-        builder: (sheet) => StatefulBuilder(builder: (sheet, refresh) {
-          final m = _metrics(context);
-          return SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                ViewPicker(
-                  m: m,
-                  lang: _data.lang,
-                  view: _data.view,
-                  onPick: (v) {
-                    Navigator.pop(sheet);
-                    _change(() => _data.view = v);
-                  },
-                ),
-                RowsSlider(
-                  rows: _data.rows,
-                  lang: _data.lang,
-                  onChanged: (v) {
-                    _change(() => _data.rows = v);
-                    refresh(() {});
-                  },
-                ),
-                FrameButton(
-                  m: m,
-                  icon: 'settings',
-                  text: t('allSettings'),
-                  onTap: () {
-                    Navigator.pop(sheet);
-                    _settings();
-                  },
-                ),
-              ]),
-            ),
-          );
-        }),
-      );
-
   // ---- Вкладки ----
 
   void _go(int tab, {int dir = 0}) {
@@ -306,7 +266,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) => PopScope(
-        canPop: !_ordering && _query.isEmpty,
+        canPop: _onPage || (!_ordering && _query.isEmpty),
         onPopInvokedWithResult: (did, _) {
           if (!did) {
             setState(() {
@@ -316,14 +276,33 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           }
         },
         child: Scaffold(
-          resizeToAvoidBottomInset: _data.view != AppView.page,
-          body: SafeArea(child: _data.view == AppView.page && _data.contacts.isNotEmpty ? _page() : _list()),
+          resizeToAvoidBottomInset: !_onPage,
+          body: SafeArea(child: _onPage ? _page() : _list()),
         ),
       );
 
+  /// «Панель»: люди на весь экран и плюс на первом свободном месте.
   Widget _page() {
     final m = _metrics(context);
-    final people = _data.pageContacts.take(_data.rows * 3).toList();
+    final places = _data.rows * 3;
+    final people = _data.pageContacts.take(places).toList();
+    final count = people.length < places ? people.length + 1 : places;
+    Widget place(int i) {
+      if (i < people.length) return PersonTile(contact: people[i], m: m, lang: _data.lang, actions: _pageActions);
+      if (i >= count) return const SizedBox();
+      return SizedBox(
+        height: m.cell * 2 + Metrics.inner,
+        // удержание, чтобы не задеть случайно
+        child: Cell(
+          label: t('newContact'),
+          radius: m.radius,
+          border: m.border,
+          onHold: () => _edit(null),
+          child: LineIcon('plus', size: m.icon * 1.3, color: AppColors.blue, stroke: Metrics.stroke),
+        ),
+      );
+    }
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(Metrics.padding, Metrics.padding, Metrics.padding, 0),
       child: Column(children: [
@@ -331,14 +310,19 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           child: SingleChildScrollView(
             // прокрутка нужна только экранам, где 18-точечные поля не помещаются
             child: Column(children: [
-              for (var r = 0; r * 3 < people.length; r++) ...[
+              for (var r = 0; r * 3 < count; r++) ...[
                 if (r > 0) const SizedBox(height: Metrics.rowGap),
-                TileRow(people: people.skip(r * 3).take(3).toList(), m: m, lang: _data.lang, actions: _pageActions),
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  for (var i = 0; i < 3; i++) ...[
+                    if (i > 0) const SizedBox(width: Metrics.side),
+                    Expanded(child: place(r * 3 + i)),
+                  ],
+                ]),
               ],
             ]),
           ),
         ),
-        SizedBox(height: Metrics.stripHeight, child: HoldStrip(text: t('holdHint'), onHold: _pageSheet)),
+        SizedBox(height: Metrics.stripHeight, child: HoldStrip(text: t('holdHint'), onHold: _settings)),
       ]),
     );
   }
@@ -559,7 +543,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   }
 }
 
-/// Полоска внизу «Одной страницы»: держать 2 секунды.
+/// Полоска внизу «Панели»: держать 2 секунды.
 class HoldStrip extends StatelessWidget {
   const HoldStrip({super.key, required this.text, required this.onHold});
 

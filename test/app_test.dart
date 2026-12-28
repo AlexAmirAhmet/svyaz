@@ -232,16 +232,83 @@ void main() {
     expect(saved().favorites.contains(1), isFalse);
   });
 
-  testWidgets('одна страница: звонок сразу, полоска открывает настройки, ряды меняются', (tester) async {
+  testWidgets('панель: звонок сразу, удержание имени — редактура, раннее отпускание — ничего', (tester) async {
     await start(tester, sample()..view = AppView.page);
-    await tester.tap(cell('Звонок: Контакт 2'));
+    final name = cell('Звонок: Контакт 2');
+    await tester.tap(name);
     await tester.pump();
     expect(sent('call').length, 1);
+    await hold(tester, name, const Duration(milliseconds: 1200));
+    expect(sent('call').length, 1);
+    expect(find.text('Редактура'), findsNothing);
+    await hold(tester, name, const Duration(milliseconds: 2100));
+    expect(find.text('Редактура'), findsOneWidget);
+    expect(cell('WhatsApp'), findsNothing);
+    final more = cell('Мессенджеры и другие значки');
+    await tester.ensureVisible(more);
+    await tester.pumpAndSettle();
+    await tester.tap(more);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(cell('Сайт'));
+    await tester.pumpAndSettle();
+    await tester.tap(cell('Сайт'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('name')), 'Коротко');
+    await tester.tap(find.text('Сохранить'));
+    await tester.pumpAndSettle();
+    expect(saved().byId(2)!.name, 'Коротко');
+    expect(saved().byId(2)!.channels.last.kind, 'web');
+    expect(cell('Звонок: Коротко'), findsOneWidget);
+  });
+
+  testWidgets('панель: плюс только на удержание, сдвигается и исчезает на последнем месте', (tester) async {
+    answers['pickPhone'] = (_) => {'name': 'Новый', 'phone': '+993 00 000161'};
+    final plus = cell('Новый контакт');
+    await start(tester, sample()
+      ..view = AppView.page
+      ..rows = 5);
+    expect(sent('call'), isEmpty);
+    await tester.tap(plus);
+    await tester.pumpAndSettle();
+    expect(find.text('Взять из телефонной книги'), findsNothing);
+    for (var n = 14; n <= 15; n++) {
+      final place = tester.getRect(plus);
+      await hold(tester, plus, const Duration(milliseconds: 2100));
+      await tester.tap(find.text('Взять из телефонной книги'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Сохранить'));
+      await tester.pumpAndSettle();
+      expect(saved().contacts.length, n);
+      expect(tester.getTopLeft(cell('Звонок: Новый').last), place.topLeft);
+    }
+    expect(plus, findsNothing);
+    await hold(tester, cell('Звонок: Новый').last, const Duration(milliseconds: 2100));
+    await tester.ensureVisible(cell('Удалить контакт'));
+    await tester.pumpAndSettle();
+    await tester.tap(cell('Удалить контакт'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Удалить'));
+    await tester.pumpAndSettle();
+    expect(plus, findsOneWidget);
+  });
+
+  testWidgets('панель без людей начинается с плюса, виды спрятаны в настройках', (tester) async {
+    await start(tester, AppData()
+      ..view = AppView.page
+      ..lastSuggest = DateTime.now().millisecondsSinceEpoch);
+    expect(tester.getTopLeft(cell('Новый контакт')), const Offset(Metrics.padding, Metrics.padding));
     await hold(tester, cell('Держи 2 секунды: настройки'), const Duration(milliseconds: 2100));
-    expect(find.text('Все настройки'), findsOneWidget);
-    await tester.tap(find.text('Упрощённый'));
+    expect(find.text('Рядов вниз'), findsOneWidget);
+    expect(find.text('Плитки'), findsNothing);
+    await tester.tap(find.text('Вид экрана'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Плитки'));
     await tester.pumpAndSettle();
     expect(saved().view, AppView.simple);
+    expect(find.text('Рядов вниз'), findsNothing);
+    expect(find.text('Карточки'), findsNothing);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
     expect(find.text('Поиск по всем'), findsOneWidget);
   });
 

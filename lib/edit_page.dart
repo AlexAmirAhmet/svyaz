@@ -30,7 +30,7 @@ class EditPage extends StatefulWidget {
   final Metrics m;
   final String lang;
 
-  /// В упрощённых видах раздела значков нет, но они сохраняются.
+  /// В «Плитках» и на «Панели» раздел значков открывается кнопкой.
   final bool advanced;
 
   @override
@@ -49,6 +49,7 @@ class _EditPageState extends State<EditPage> {
   final _scroll = ScrollController();
   late final String _before = _snapshot();
   String? _nameError, _phoneError;
+  late bool _icons = widget.advanced;
 
   String t(String key) => tr(widget.lang, key);
   Metrics get m => widget.m;
@@ -227,7 +228,11 @@ class _EditPageState extends State<EditPage> {
         gap,
       ],
       FrameButton(m: m, icon: 'star', text: t('showFavorite'), selected: _favorite, onTap: () => setState(() => _favorite = !_favorite)),
-      if (widget.advanced) ...[
+      if (!widget.advanced) ...[
+        const SizedBox(height: 20),
+        FrameButton(m: m, text: t('moreIcons'), selected: _icons, onTap: () => setState(() => _icons = !_icons)),
+      ],
+      if (_icons) ...[
         SectionTitle(t('icons')),
         for (var r = 0; r < 2; r++) ...[
           if (r > 0) gap,

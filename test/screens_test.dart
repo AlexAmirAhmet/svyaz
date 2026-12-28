@@ -54,7 +54,12 @@ void main() {
     }
     return shot(t, 'page', d);
   });
-  testWidgets('панель одной страницы', (t) => shot(t, 'page_sheet', sample()..view = AppView.page, () => hold(t, cell('Держи 2 секунды: настройки'))));
+  testWidgets('плюс', (t) => shot(t, 'page_plus', sample()..view = AppView.page));
+  testWidgets('виды в настройках', (t) => shot(t, 'views', sample()..view = AppView.page, () async {
+        await hold(t, cell('Держи 2 секунды: настройки'));
+        await t.tap(find.text('Вид экрана'));
+      }));
+  testWidgets('редактура с панели', (t) => shot(t, 'edit_page', sample()..view = AppView.page, () => hold(t, cell('Звонок: Контакт 2'))));
   testWidgets('редактура', (t) => shot(t, 'edit', sample(), () => hold(t, cell('Звонок: Контакт 2'))));
   testWidgets('редактура ниже', (t) => shot(t, 'edit_bottom', sample(), () async {
         await hold(t, cell('Звонок: Контакт 2'));

@@ -7,23 +7,100 @@ import 'model.dart';
 import 'platform.dart';
 import 'widgets.dart';
 
-const appVersion = '0.1.0';
+const appVersion = '0.2.0';
 
-class ViewPicker extends StatelessWidget {
-  const ViewPicker({super.key, required this.m, required this.lang, required this.view, required this.onPick});
+/// Строка вида экрана со схемой: сам переключатель и варианты под ним.
+class ViewRow extends StatelessWidget {
+  const ViewRow({super.key, required this.m, required this.view, required this.title, required this.note, required this.onTap, this.selected, this.open});
 
   final Metrics m;
-  final String lang;
   final AppView view;
-  final ValueChanged<AppView> onPick;
+  final String title;
+  final String note;
+  final VoidCallback onTap;
+  final bool? selected;
+
+  /// Для главной строки: раскрыт ли список.
+  final bool? open;
 
   @override
-  Widget build(BuildContext context) => Row(children: [
-        for (final v in AppView.values) ...[
-          if (v.index > 0) const SizedBox(width: Metrics.side),
-          Expanded(child: FrameButton(m: m, height: 40, text: tr(lang, v.name), selected: v == view, onTap: () => onPick(v))),
-        ],
-      ]);
+  Widget build(BuildContext context) {
+    final on = selected ?? false;
+    return SizedBox(
+      height: 54,
+      child: Cell(
+        label: '$title, $note',
+        radius: m.radius,
+        border: m.border,
+        color: on ? AppColors.blue : AppColors.frame,
+        selected: selected,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          child: Row(children: [
+            CustomPaint(size: const Size(44, 34), painter: _ViewPainter(view, on ? AppColors.blue : AppColors.muted)),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15, height: 1.2, color: on ? AppColors.blue : AppColors.text)),
+                Text(note, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, height: 1.2, color: AppColors.muted)),
+              ]),
+            ),
+            if (open != null)
+              RotatedBox(quarterTurns: open! ? 2 : 0, child: const LineIcon('chevron-down', size: 20, color: AppColors.muted)),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// Маленькая схема вида, поле 44×34.
+class _ViewPainter extends CustomPainter {
+  _ViewPainter(this.view, this.color);
+
+  final AppView view;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    void box(double x, double y, double w, double h) =>
+        canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(x, y, w, h), const Radius.circular(1.5)), paint);
+    void tiles(double y) {
+      for (final x in [0.5, 15.5, 30.5]) {
+        box(x, y, 13, 5);
+        box(x, y + 6.5, 6, 5);
+        box(x + 7, y + 6.5, 6, 5);
+      }
+    }
+
+    switch (view) {
+      case AppView.advanced:
+        for (final y in [1.0, 18.0]) {
+          box(0.5, y, 13, 6);
+          box(0.5, y + 7.5, 13, 6);
+          for (final x in [15.0, 22.5, 30.0, 37.5]) {
+            box(x, y, 6, 6);
+          }
+        }
+      case AppView.simple:
+        for (var x = 1.0; x < 43; x += 9) {
+          canvas.drawLine(Offset(x, 3.5), Offset(x + 6, 3.5), paint);
+        }
+        tiles(9);
+        tiles(22);
+      case AppView.page:
+        tiles(0.8);
+        tiles(20.5);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ViewPainter old) => old.view != view || old.color != color;
 }
 
 class RowsSlider extends StatelessWidget {
@@ -35,7 +112,7 @@ class RowsSlider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final value = '$rows, ${tr(lang, 'people')} ${rows * 3}';
+    final value = '$rows, ${tr(lang, 'places')} ${rows * 3}';
     return Row(children: [
       Text(tr(lang, 'rows'), style: const TextStyle(fontSize: 13, color: AppColors.muted)),
       Expanded(
@@ -71,6 +148,8 @@ class SettingsPage extends StatefulWidget {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
+  bool _views = false;
+
   AppData get d => widget.data();
   String t(String key) => tr(d.lang, key);
 
@@ -134,10 +213,33 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           Expanded(
             child: ListView(padding: const EdgeInsets.fromLTRB(8, 0, 8, 24), children: [
-              SectionTitle(t('view')),
-              ViewPicker(m: m, lang: d.lang, view: d.view, onPick: (v) => _set(() => d.view = v)),
-              RowsSlider(rows: d.rows, lang: d.lang, onChanged: (v) => _set(() => d.rows = v)),
-              SectionTitle(t('language'), top: 8),
+              SectionTitle(t('screen'), top: 14),
+              ViewRow(
+                m: m,
+                view: d.view,
+                title: t('view'),
+                note: t(d.view.name),
+                open: _views,
+                onTap: () => setState(() => _views = !_views),
+              ),
+              if (_views)
+                for (final v in AppView.values)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 14, top: Metrics.side),
+                    child: ViewRow(
+                      m: m,
+                      view: v,
+                      title: t(v.name),
+                      note: t('${v.name}Hint'),
+                      selected: v == d.view,
+                      onTap: () {
+                        _views = false;
+                        _set(() => d.view = v);
+                      },
+                    ),
+                  ),
+              if (d.view == AppView.page) RowsSlider(rows: d.rows, lang: d.lang, onChanged: (v) => _set(() => d.rows = v)),
+              SectionTitle(t('language')),
               for (var r = 0; r < 2; r++) ...[
                 if (r > 0) gap,
                 Row(children: [

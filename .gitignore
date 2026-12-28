@@ -46,3 +46,10 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Ключи и снимки проверки
+*.jks
+*.keystore
+/android/key.properties
+/test/shots/
+/test/failures/

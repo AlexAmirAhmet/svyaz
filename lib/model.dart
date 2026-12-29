@@ -96,13 +96,25 @@ class AppData {
 
   List<Contact> contacts;
 
-  /// Номера контактов в порядке, который задал человек.
+  /// Кто в избранном.
   List<int> favorites;
+
+  /// Порядок людей, один для всех видов экрана. Пустой — сначала избранное, потом остальные.
+  List<int> order = [];
 
   /// Номера (последние 8 цифр), которые больше не предлагать.
   List<String> declined;
   AppView view = AppView.advanced;
   int rows = 8;
+
+  /// Сколько держать трубку, чтобы перенести человека, миллисекунды.
+  int hold = 1000;
+
+  /// Сколько ждать второго тапа по трубке, миллисекунды.
+  int gap = 300;
+
+  /// Сколько раз потереть экран, чтобы открыть настройки.
+  int rub = 5;
   String lang = 'ru';
   bool suggest = true;
   int lastSuggest = 0;
@@ -116,24 +128,37 @@ class AppData {
 
   int nextId() => contacts.fold(0, (m, c) => c.id > m ? c.id : m) + 1;
 
-  List<Contact> get favoriteContacts => [
-        for (final id in favorites)
+  /// Все люди в общем порядке, новые в конце.
+  List<Contact> get people => [
+        for (final id in {...(order.isEmpty ? favorites : order), for (final c in contacts) c.id})
           ?byId(id),
       ];
 
-  /// Сначала избранное в своём порядке, потом остальные.
-  List<Contact> get pageContacts => [
-        ...favoriteContacts,
-        ...contacts.where((c) => !favorites.contains(c.id)),
-      ];
+  List<Contact> get favoriteContacts => people.where((c) => favorites.contains(c.id)).toList();
+
+  /// Закрепляет порядок после любой правки: удалённые уходят, новые встают в конец.
+  void sync() {
+    order = [for (final c in people) c.id];
+    favorites = [for (final c in favoriteContacts) c.id];
+  }
+
+  /// Ставит перечисленных людей в этом порядке на их же места, остальные не двигаются.
+  void arrange(List<int> ids) {
+    var n = 0;
+    order = [for (final c in people) ids.contains(c.id) ? ids[n++] : c.id];
+  }
 
   Map<String, dynamic> toJson() => {
         'format': 1,
         'contacts': [for (final c in contacts) c.toJson()],
-        'favorites': favorites,
+        'favorites': [for (final c in favoriteContacts) c.id],
+        'order': [for (final c in people) c.id],
         'declined': declined,
         'view': view.name,
         'rows': rows,
+        'hold': hold,
+        'gap': gap,
+        'rub': rub,
         'lang': lang,
         'suggest': suggest,
         'lastSuggest': lastSuggest,
@@ -161,10 +186,15 @@ class AppData {
         declined: [for (final d in (j['declined'] as List? ?? const [])) '$d'],
       )
         ..view = AppView.values.asNameMap()[j['view']] ?? AppView.advanced
+        ..order = [...(j['order'] as List? ?? const []).whereType<int>()]
         ..rows = ((j['rows'] as int?) ?? 8).clamp(3, 9)
+        ..hold = ((j['hold'] as int?) ?? 1000).clamp(300, 2000)
+        ..gap = ((j['gap'] as int?) ?? 300).clamp(200, 600)
+        ..rub = ((j['rub'] as int?) ?? 5).clamp(2, 12)
         ..lang = j['lang'] as String? ?? 'ru'
         ..suggest = j['suggest'] as bool? ?? true
-        ..lastSuggest = j['lastSuggest'] as int? ?? 0;
+        ..lastSuggest = j['lastSuggest'] as int? ?? 0
+        ..sync();
     } on TypeError {
       throw const FormatException('broken backup');
     }

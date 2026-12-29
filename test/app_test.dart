@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +10,7 @@ import 'package:svyaz/main.dart';
 import 'package:svyaz/metrics.dart';
 import 'package:svyaz/model.dart';
 import 'package:svyaz/platform.dart';
+import 'package:svyaz/rub.dart';
 import 'package:svyaz/widgets.dart';
 
 import 'sample.dart';
@@ -310,6 +313,116 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.text('Поиск по всем'), findsOneWidget);
+  });
+
+  testWidgets('панель: трубка звонит после паузы, два тапа — SMS, пауза настраивается', (tester) async {
+    await start(tester, sample()
+      ..view = AppView.page
+      ..gap = 500);
+    final phone = cell('Звонок: Контакт 2, Номер 2');
+    await tester.tap(phone);
+    await tester.pump(const Duration(milliseconds: 450));
+    expect(sent('call'), isEmpty);
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(sent('call'), ['+993 00 000022']);
+    calls.clear();
+    await tester.tap(phone);
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(phone);
+    await tester.pump(const Duration(seconds: 1));
+    expect(sent('call'), isEmpty);
+    expect((sent('open').single! as Map)['target'], '+993 00 000022');
+  });
+
+  testWidgets('панель: подержал трубку и перенёс, порядок один для всех видов', (tester) async {
+    await start(tester, sample()..view = AppView.page);
+    final before = [for (final c in sample().people) c.id];
+    final target = tester.getCenter(cell('Звонок: Контакт ${before[8]}'));
+    final from = cell('Звонок: Контакт ${before[1]}, Номер 1');
+
+    // отпустил раньше времени — ничего
+    await hold(tester, from, const Duration(milliseconds: 800));
+    await tester.pump(const Duration(seconds: 1));
+    expect(calls, isEmpty);
+
+    final g = await tester.startGesture(tester.getCenter(from));
+    await tester.pump(const Duration(milliseconds: 1050));
+    for (var i = 1; i <= 10; i++) {
+      await g.moveTo(Offset.lerp(tester.getCenter(from), target, i / 10)!);
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await g.up();
+    await tester.pumpAndSettle();
+    final want = [...before]
+      ..removeAt(1)
+      ..insert(8, before[1]);
+    expect([for (final c in saved().people) c.id], want);
+    expect(tester.getCenter(cell('Звонок: Контакт ${before[1]}')), target);
+    expect(saved().favorites, [for (final id in want) if (sample().favorites.contains(id)) id]);
+    await tester.pump(const Duration(seconds: 1));
+    expect(sent('call'), isEmpty);
+    expect(find.text('Настройки'), findsNothing);
+
+    // перенос прервали — порядок прежний
+    calls.clear();
+    final g2 = await tester.startGesture(tester.getCenter(from));
+    await tester.pump(const Duration(milliseconds: 1050));
+    await g2.moveTo(const Offset(40, 40));
+    await tester.pump();
+    await g2.cancel();
+    await tester.pumpAndSettle();
+    expect(sent('save'), isEmpty);
+  });
+
+  test('потирание: запись владельца — пять раз', () {
+    const record = '122,329,0 129,316,16 136,305,24 145,294,32 156,284,40 167,273,48 179,263,56 191,253,65 201,245,77 211,237,85 218,231,93 222,228,101 225,226,109 221,232,141 210,245,149 195,261,158 177,280,166 159,302,174 142,326,182 128,349,190 118,367,198 113,379,206 108,389,214 107,394,222 115,391,247 127,379,255 140,365,263 157,348,271 174,326,279 194,306,291 213,290,299 231,276,307 247,264,315 261,255,323 271,248,331 277,244,340 267,249,380 252,259,388 233,273,396 211,292,404 189,314,412 170,339,421 154,362,429 142,382,437 134,399,445 128,411,453 127,417,461 134,410,489 145,395,497 160,374,505 179,351,514 204,325,522 233,300,530 264,278,538 295,259,546 324,244,554 348,232,562 364,224,570 378,220,578 386,218,586';
+    final points = [for (final p in record.split(' ')) [for (final n in p.split(',')) int.parse(n)]];
+    int count(int until) {
+      final rub = RubCounter(Offset(points[0][0].toDouble(), points[0][1].toDouble()), Duration.zero);
+      for (final p in points.where((p) => p[2] <= until)) {
+        rub.move(Offset(p[0].toDouble(), p[1].toDouble()), Duration(milliseconds: p[2]));
+      }
+      return rub.count;
+    }
+
+    expect(count(9999), 5);
+    expect(count(461), 4);
+    expect(count(101), 1);
+  });
+
+  testWidgets('потирание открывает настройки во всех видах и ничего не нажимает', (tester) async {
+    for (final view in AppView.values) {
+      for (final (times, opens) in [(4, false), (5, true)]) {
+        calls.clear();
+        phoneScreen(tester);
+        await tester.pumpWidget(SvyazApp(key: UniqueKey(), data: sample()..view = view));
+        await tester.pumpAndSettle();
+        final g = await tester.startGesture(tester.getCenter(cell('Звонок: Контакт 2, Номер 1')));
+        for (var n = 0; n < times; n++) {
+          for (var i = 0; i < 10; i++) {
+            await g.moveBy(Offset(n.isEven ? 6 : -6, n.isEven ? -2 : 2));
+            await tester.pump(const Duration(milliseconds: 16));
+          }
+        }
+        await g.up();
+        await tester.pumpAndSettle();
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.text('Жесты'), opens ? findsOneWidget : findsNothing, reason: '$view $times');
+        expect(sent('call'), isEmpty);
+        expect(sent('open'), isEmpty);
+      }
+    }
+  });
+
+  test('старая копия без порядка: сначала избранное, потом остальные', () {
+    final j = jsonDecode(sample().encode()) as Map<String, dynamic>
+      ..remove('order')
+      ..remove('hold')
+      ..remove('gap')
+      ..remove('rub');
+    final d = AppData.decode(jsonEncode(j));
+    expect(d.order, [2, 3, 8, 7, 1, 9, 6, 4, 5, 10, 11, 12, 13]);
+    expect([d.hold, d.gap, d.rub], [1000, 300, 5]);
   });
 
   testWidgets('порядок избранного и поиск', (tester) async {

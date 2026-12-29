@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'edit_page.dart';
@@ -9,6 +10,7 @@ import 'l10n.dart';
 import 'metrics.dart';
 import 'model.dart';
 import 'platform.dart';
+import 'rub.dart';
 import 'settings_page.dart';
 import 'widgets.dart';
 
@@ -36,6 +38,20 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   Offset? _swipeStart;
   int _pointers = 0;
 
+  RubCounter? _rub;
+  int _rubPointer = -1;
+  Offset _rubFrom = Offset.zero;
+
+  /// На вкладках потирание начинается вбок, иначе это прокрутка. null — ещё не ясно.
+  bool? _sideways;
+
+  final _grid = GlobalKey();
+  Offset _finger = Offset.zero;
+  _Drag? _drag;
+
+  Timer? _second;
+  (int, int)? _tapped;
+
   static const week = Duration(days: 7);
 
   String t(String key) => tr(_data.lang, key);
@@ -44,6 +60,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    _data.sync();
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) => _weekly());
   }
@@ -56,6 +73,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _second?.cancel();
     _search.dispose();
     _scroll.dispose();
     super.dispose();
@@ -71,7 +89,10 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   }
 
   void _change(VoidCallback f) {
-    setState(f);
+    setState(() {
+      f();
+      _data.sync();
+    });
     unawaited(_store());
   }
 
@@ -101,8 +122,30 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     onChannel: (c, x) => _open(x.kind, c.target(x)),
   );
 
-  // На «Панели» тап звонит сразу, без ожидания второго, имя 2 секунды — редактура.
-  late final _pageActions = PersonActions(onCall: _call, onSms: null, onEdit: _edit, onChannel: null);
+  // На «Панели» тап по имени звонит сразу, 2 секунды — редактура.
+  // Трубка: тап — звонок, два тапа — SMS, удержание — перенос.
+  PersonActions get _pageActions => PersonActions(
+        onCall: _call,
+        onSms: null,
+        onEdit: _edit,
+        onChannel: null,
+        onPhone: _phoneTap,
+        onPick: _pick,
+        pickTime: Duration(milliseconds: _data.hold),
+      );
+
+  void _phoneTap(Contact c, int i) {
+    final again = (_second?.isActive ?? false) && _tapped == (c.id, i);
+    _second?.cancel();
+    if (again) {
+      if (c.phones.length > i) unawaited(_open('sms', c.phones[i]));
+      return;
+    }
+    _tapped = (c.id, i);
+    _second = Timer(Duration(milliseconds: _data.gap), () {
+      if (mounted) unawaited(_call(c, i));
+    });
+  }
 
   bool get _onPage => _data.view == AppView.page && !_broken;
 
@@ -212,6 +255,72 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     }
   }
 
+  // ---- Потирание: вход в настройки ----
+
+  void _rubStart(PointerDownEvent e) {
+    if (_rub != null) return;
+    _rub = RubCounter(e.position, e.timeStamp);
+    _rubPointer = e.pointer;
+    _rubFrom = e.position;
+    _sideways = null;
+  }
+
+  /// true — натёрли сколько нужно.
+  bool _rubMove(PointerMoveEvent e) {
+    final rub = _rub;
+    if (rub == null || e.pointer != _rubPointer) return false;
+    rub.move(e.position, e.timeStamp);
+    if (rub.count < _data.rub) return false;
+    _rub = null;
+    unawaited(HapticFeedback.mediumImpact());
+    return true;
+  }
+
+  void _rubEnd(PointerEvent e) {
+    if (e.pointer == _rubPointer) _rub = null;
+  }
+
+  static bool _isSide(Offset d) => d.dy.abs() < 1.7 * d.dx.abs();
+
+  // ---- Перенос человека на «Панели» ----
+
+  void _pick(Contact c) {
+    if (_drag != null || _rub == null) return;
+    final ids = [for (final p in _data.people.take(_data.rows * 3)) p.id];
+    _second?.cancel();
+    unawaited(HapticFeedback.mediumImpact());
+    setState(() {
+      _drag = _Drag(id: c.id, pointer: _rubPointer, from: _rubFrom, home: ids.indexOf(c.id), ids: ids);
+      _rub = null;
+    });
+  }
+
+  void _dragMove(_Drag d, double width, double height) {
+    final box = _grid.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null) return;
+    final p = box.globalToLocal(_finger);
+    final col = (p.dx / (width + Metrics.side)).floor().clamp(0, 2);
+    final row = (p.dy / (height + Metrics.rowGap)).floor().clamp(0, _data.rows - 1);
+    final to = (row * 3 + col).clamp(0, d.ids.length - 1);
+    setState(() {
+      if (d.ids.indexOf(d.id) == to) return;
+      d.ids
+        ..remove(d.id)
+        ..insert(to, d.id);
+    });
+  }
+
+  void _drop(_Drag d, {required bool keep}) {
+    if (!keep) {
+      setState(() => _drag = null);
+      return;
+    }
+    _change(() {
+      _drag = null;
+      _data.order = [...d.ids, ..._data.order.where((id) => !d.ids.contains(id))];
+    });
+  }
+
   // ---- Настройки ----
 
   Future<void> _settings() async {
@@ -255,9 +364,11 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     _pointers--;
     final start = _swipeStart;
     _swipeStart = null;
-    if (start == null || _ordering || _query.isNotEmpty) return;
+    final rubbed = (_rub?.count ?? 0) > 2;
+    _rubEnd(e);
+    if (start == null || rubbed || _ordering || _query.isNotEmpty) return;
     final d = e.position - start;
-    if (d.dx.abs() < 55 || d.dy.abs() >= 1.7 * d.dx.abs()) return;
+    if (d.dx.abs() < 55 || !_isSide(d)) return;
     final dir = d.dx > 0 ? 1 : -1;
     _go((_tab + dir + 5) % 5, dir: dir);
   }
@@ -285,20 +396,101 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   Widget _page() {
     final m = _metrics(context);
     final places = _data.rows * 3;
-    final people = _data.pageContacts.take(places).toList();
+    final drag = _drag;
+    final people = drag == null ? _data.people.take(places).toList() : [for (final id in drag.ids) ?_data.byId(id)];
     final count = people.length < places ? people.length + 1 : places;
-    Widget place(int i) {
-      if (i < people.length) return PersonTile(contact: people[i], m: m, lang: _data.lang, actions: _pageActions);
-      if (i >= count) return const SizedBox();
-      return SizedBox(
-        height: m.cell * 2 + Metrics.inner,
-        // удержание, чтобы не задеть случайно
-        child: Cell(
-          label: t('newContact'),
-          radius: m.radius,
-          border: m.border,
-          onHold: () => _edit(null),
-          child: LineIcon('plus', size: m.icon * 1.3, color: AppColors.blue, stroke: Metrics.stroke),
+    final height = m.cell * 2 + Metrics.inner;
+    final lines = (count / 3).ceil();
+    final time = MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 170);
+
+    Widget grid(double width) {
+      Offset slot(int i) => Offset(i % 3 * (width + Metrics.side), i ~/ 3 * (height + Metrics.rowGap));
+      Widget place(Key key, Offset at, Widget child, {Duration? duration}) => AnimatedPositioned(
+            key: key,
+            duration: duration ?? time,
+            curve: Curves.easeOut,
+            left: at.dx,
+            top: at.dy,
+            width: width,
+            height: height,
+            child: child,
+          );
+      Widget person(int i) {
+        final c = people[i];
+        final up = c.id == drag?.id;
+        return place(
+          ValueKey(c.id),
+          up ? slot(drag!.home) + (_finger - drag.from) : slot(i),
+          Transform.scale(
+            scale: up ? 1.06 : 1,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: up ? AppColors.pressed : null,
+                borderRadius: BorderRadius.circular(m.radius),
+              ),
+              child: PersonTile(contact: c, m: m, lang: _data.lang, actions: _pageActions),
+            ),
+          ),
+          duration: up ? Duration.zero : null,
+        );
+      }
+
+      final lifted = drag == null ? -1 : people.indexWhere((c) => c.id == drag.id);
+      return Listener(
+        behavior: HitTestBehavior.translucent,
+        onPointerDown: (e) {
+          if (_drag != null) return;
+          _finger = e.position;
+          _rubStart(e);
+        },
+        onPointerMove: (e) {
+          final d = _drag;
+          if (d != null) {
+            if (e.pointer != d.pointer) return;
+            _finger = e.position;
+            _dragMove(d, width, height);
+            return;
+          }
+          if (_rubMove(e)) unawaited(_settings());
+        },
+        onPointerUp: (e) {
+          _rubEnd(e);
+          final d = _drag;
+          if (d != null && e.pointer == d.pointer) _drop(d, keep: true);
+        },
+        onPointerCancel: (e) {
+          _rubEnd(e);
+          final d = _drag;
+          if (d != null && e.pointer == d.pointer) _drop(d, keep: false);
+        },
+        child: AbsorbPointer(
+          // пока человека несут, второй палец ничего не нажимает
+          absorbing: drag != null,
+          child: SingleChildScrollView(
+            // прокрутка нужна только экранам, где 18-точечные поля не помещаются
+            clipBehavior: drag == null ? Clip.hardEdge : Clip.none,
+            child: SizedBox(
+              height: lines * height + (lines - 1) * Metrics.rowGap,
+              child: Stack(key: _grid, clipBehavior: Clip.none, children: [
+                for (var i = 0; i < people.length; i++)
+                  if (i != lifted) person(i),
+                if (people.length < places)
+                  place(
+                    const ValueKey('plus'),
+                    slot(people.length),
+                    // удержание, чтобы не задеть случайно
+                    Cell(
+                      label: t('newContact'),
+                      radius: m.radius,
+                      border: m.border,
+                      onHold: () => _edit(null),
+                      child: LineIcon('plus', size: m.icon * 1.3, color: AppColors.blue, stroke: Metrics.stroke),
+                    ),
+                  ),
+                if (lifted >= 0) person(lifted),
+              ]),
+            ),
+          ),
         ),
       );
     }
@@ -306,22 +498,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     return Padding(
       padding: const EdgeInsets.fromLTRB(Metrics.padding, Metrics.padding, Metrics.padding, 0),
       child: Column(children: [
-        Expanded(
-          child: SingleChildScrollView(
-            // прокрутка нужна только экранам, где 18-точечные поля не помещаются
-            child: Column(children: [
-              for (var r = 0; r * 3 < count; r++) ...[
-                if (r > 0) const SizedBox(height: Metrics.rowGap),
-                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  for (var i = 0; i < 3; i++) ...[
-                    if (i > 0) const SizedBox(width: Metrics.side),
-                    Expanded(child: place(r * 3 + i)),
-                  ],
-                ]),
-              ],
-            ]),
-          ),
-        ),
+        Expanded(child: LayoutBuilder(builder: (_, box) => grid(Metrics.tileWidth(box.maxWidth)))),
         SizedBox(height: Metrics.stripHeight, child: HoldStrip(text: t('holdHint'), onHold: _settings)),
       ]),
     );
@@ -337,9 +514,19 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           onPointerDown: (e) {
             _pointers++;
             _swipeStart = _pointers == 1 ? e.position : null;
+            if (!_ordering) _rubStart(e);
+          },
+          onPointerMove: (e) {
+            final d = e.position - _rubFrom;
+            if (_rub != null && _sideways == null && d.distance > 6) _sideways = _isSide(d);
+            if (_sideways == true && _rubMove(e)) {
+              _swipeStart = null;
+              unawaited(_settings());
+            }
           },
           onPointerUp: _swipeEnd,
-          onPointerCancel: (_) {
+          onPointerCancel: (e) {
+            _rubEnd(e);
             _pointers--;
             _swipeStart = null;
           },
@@ -445,7 +632,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         ? _data.contacts.where((c) => '${c.name} ${c.role} ${c.phones.join(' ')}'.toLowerCase().contains(q)).toList()
         : _tab == 4
             ? _data.favoriteContacts
-            : _data.contacts.where((c) => c.tab == _tab).toList();
+            : _data.people.where((c) => c.tab == _tab).toList();
     if (people.isEmpty) {
       if (q.isNotEmpty) return _message(t('nothing'));
       return _tab == 4 && _data.contacts.isNotEmpty
@@ -495,11 +682,11 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   Widget _orderList() {
     final list = _data.favoriteContacts;
-    final rest = _data.contacts.where((c) => !_data.favorites.contains(c.id)).toList();
+    final rest = _data.people.where((c) => !_data.favorites.contains(c.id)).toList();
     void move(int from, int to) => _change(() {
           final ids = [for (final c in list) c.id];
           ids.insert(to, ids.removeAt(from));
-          _data.favorites = ids;
+          _data.arrange(ids);
         });
     Widget button(String icon, String label, Contact c, VoidCallback? onTap) => Semantics(
           button: true,
@@ -541,6 +728,21 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       ],
     );
   }
+}
+
+/// Человек, которого переносят на другое место.
+class _Drag {
+  _Drag({required this.id, required this.pointer, required this.from, required this.home, required this.ids});
+
+  final int id;
+  final int pointer;
+
+  /// Где палец лёг на экран и на каком месте тогда стоял человек.
+  final Offset from;
+  final int home;
+
+  /// Новый порядок видимых людей.
+  final List<int> ids;
 }
 
 /// Полоска внизу «Панели»: держать 2 секунды.

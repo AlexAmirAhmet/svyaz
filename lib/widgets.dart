@@ -8,7 +8,7 @@ import 'l10n.dart';
 import 'metrics.dart';
 import 'model.dart';
 
-/// Рамка-таблетка из демо: тап, два тапа и удержание 2 секунды.
+/// Рамка-таблетка из демо: тап, два тапа и удержание.
 class Cell extends StatefulWidget {
   const Cell({
     super.key,
@@ -20,6 +20,7 @@ class Cell extends StatefulWidget {
     this.onTap,
     this.onDoubleTap,
     this.onHold,
+    this.holdFor = holdTime,
     this.selected,
   });
 
@@ -31,6 +32,7 @@ class Cell extends StatefulWidget {
   final VoidCallback? onTap;
   final VoidCallback? onDoubleTap;
   final VoidCallback? onHold;
+  final Duration holdFor;
   final bool? selected;
 
   static const holdTime = Duration(seconds: 2);
@@ -43,10 +45,11 @@ class Cell extends StatefulWidget {
 }
 
 class _CellState extends State<Cell> with SingleTickerProviderStateMixin {
-  late final AnimationController _hold = AnimationController(vsync: this, duration: const Duration(milliseconds: 1700));
+  late final AnimationController _hold = AnimationController(vsync: this);
   Timer? _delay;
   bool _pressed = false;
   Duration _down = Duration.zero;
+  Offset _from = Offset.zero;
   bool _short = true;
 
   @override
@@ -58,9 +61,13 @@ class _CellState extends State<Cell> with SingleTickerProviderStateMixin {
 
   void _start(PointerDownEvent e) {
     _down = e.timeStamp;
+    _from = e.position;
     if (widget.onHold != null) {
       _delay?.cancel();
-      _delay = Timer(const Duration(milliseconds: 300), () => _hold.forward(from: 0));
+      // полоска появляется не сразу, чтобы не мелькала при тапе и потирании
+      final wait = widget.holdFor * .25 < const Duration(milliseconds: 300) ? widget.holdFor * .25 : const Duration(milliseconds: 300);
+      _hold.duration = widget.holdFor - wait;
+      _delay = Timer(wait, () => _hold.forward(from: 0));
     }
     setState(() => _pressed = true);
   }
@@ -84,12 +91,12 @@ class _CellState extends State<Cell> with SingleTickerProviderStateMixin {
       child: Listener(
         onPointerDown: _start,
         onPointerUp: (e) {
-          _short = onHold == null || e.timeStamp - _down < Cell.tapLimit;
+          _short = onHold == null || e.timeStamp - _down < (widget.holdFor < Cell.tapLimit ? widget.holdFor : Cell.tapLimit);
           _stop();
         },
         onPointerCancel: (_) => _stop(),
         onPointerMove: (e) {
-          if (_pressed && !(context.size?.contains(e.localPosition) ?? false)) _stop();
+          if (_pressed && ((e.position - _from).distance > kTouchSlop || !(context.size?.contains(e.localPosition) ?? false))) _stop();
         },
         child: RawGestureDetector(
           behavior: HitTestBehavior.opaque,
@@ -108,7 +115,7 @@ class _CellState extends State<Cell> with SingleTickerProviderStateMixin {
               ),
             if (onHold != null)
               LongPressGestureRecognizer: GestureRecognizerFactoryWithHandlers<LongPressGestureRecognizer>(
-                () => LongPressGestureRecognizer(duration: Cell.holdTime),
+                () => LongPressGestureRecognizer(duration: widget.holdFor),
                 (r) => r.onLongPress = () {
                   _stop();
                   onHold();
@@ -154,12 +161,19 @@ class _CellState extends State<Cell> with SingleTickerProviderStateMixin {
 
 /// Что умеет плитка человека.
 class PersonActions {
-  const PersonActions({required this.onCall, required this.onSms, required this.onEdit, required this.onChannel});
+  const PersonActions({required this.onCall, required this.onSms, required this.onEdit, required this.onChannel, this.onPhone, this.onPick, this.pickTime = Cell.holdTime});
 
   final void Function(Contact c, int phone) onCall;
   final void Function(Contact c, int phone)? onSms;
   final void Function(Contact c)? onEdit;
   final void Function(Contact c, Channel channel)? onChannel;
+
+  /// Тап по трубке, если он отличается от тапа по имени.
+  final void Function(Contact c, int phone)? onPhone;
+
+  /// Трубку подержали [pickTime]: человека переносят на другое место.
+  final void Function(Contact c)? onPick;
+  final Duration pickTime;
 }
 
 /// Имя и под ним один или два номера.
@@ -183,8 +197,10 @@ class PersonTile extends StatelessWidget {
           label: '${tr(lang, 'call')}: ${c.name}, ${tr(lang, i == 0 ? 'phone1' : 'phone2')}',
           radius: m.radius,
           border: m.border,
-          onTap: a == null ? null : () => a.onCall(c, i),
+          onTap: a == null ? null : () => (a.onPhone ?? a.onCall)(c, i),
           onDoubleTap: a?.onSms == null ? null : () => a!.onSms!(c, i),
+          onHold: a?.onPick == null ? null : () => a!.onPick!(c),
+          holdFor: a?.pickTime ?? Cell.holdTime,
           child: LineIcon('phone', size: m.icon, color: AppColors.blue, stroke: Metrics.stroke),
         );
     return Column(

@@ -7,7 +7,7 @@ import 'model.dart';
 import 'platform.dart';
 import 'widgets.dart';
 
-const appVersion = '0.2.0';
+const appVersion = '0.3.0';
 
 /// Строка вида экрана со схемой: сам переключатель и варианты под ним.
 class ViewRow extends StatelessWidget {
@@ -103,35 +103,43 @@ class _ViewPainter extends CustomPainter {
   bool shouldRepaint(_ViewPainter old) => old.view != view || old.color != color;
 }
 
-class RowsSlider extends StatelessWidget {
-  const RowsSlider({super.key, required this.rows, required this.lang, required this.onChanged});
+/// Ползунок настройки: подпись, полоса и значение.
+class SettingSlider extends StatelessWidget {
+  const SettingSlider({super.key, required this.title, required this.text, required this.value, required this.min, required this.max, this.step = 1, required this.onChanged});
 
-  final int rows;
-  final String lang;
+  final String title;
+  final String text;
+  final int value;
+  final int min;
+  final int max;
+  final int step;
   final ValueChanged<int> onChanged;
 
+  Widget _fit(String s, Color color, Alignment side) => FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: side,
+        child: Text(s, maxLines: 1, style: TextStyle(fontSize: 13, color: color)),
+      );
+
   @override
-  Widget build(BuildContext context) {
-    final value = '$rows, ${tr(lang, 'places')} ${rows * 3}';
-    return Row(children: [
-      Text(tr(lang, 'rows'), style: const TextStyle(fontSize: 13, color: AppColors.muted)),
-      Expanded(
-        child: Slider(
-          value: rows.toDouble(),
-          min: 3,
-          max: 9,
-          divisions: 6,
-          activeColor: AppColors.blue,
-          inactiveColor: AppColors.line,
-          semanticFormatterCallback: (_) => value,
-          onChanged: (v) {
-            if (v.round() != rows) onChanged(v.round());
-          },
+  Widget build(BuildContext context) => Row(children: [
+        SizedBox(width: 112, child: _fit(title, AppColors.muted, Alignment.centerLeft)),
+        Expanded(
+          child: Slider(
+            value: value.toDouble().clamp(min.toDouble(), max.toDouble()),
+            min: min.toDouble(),
+            max: max.toDouble(),
+            divisions: (max - min) ~/ step,
+            activeColor: AppColors.blue,
+            inactiveColor: AppColors.line,
+            semanticFormatterCallback: (_) => '$title: $text',
+            onChanged: (v) {
+              if (v.round() != value) onChanged(v.round());
+            },
+          ),
         ),
-      ),
-      Text(value, style: const TextStyle(fontSize: 13, color: AppColors.text)),
-    ]);
-  }
+        SizedBox(width: 72, child: _fit(text, AppColors.text, Alignment.centerRight)),
+      ]);
 }
 
 class SettingsPage extends StatefulWidget {
@@ -238,7 +246,14 @@ class _SettingsPageState extends State<SettingsPage> {
                       },
                     ),
                   ),
-              if (d.view == AppView.page) RowsSlider(rows: d.rows, lang: d.lang, onChanged: (v) => _set(() => d.rows = v)),
+              if (d.view == AppView.page)
+                SettingSlider(title: t('rows'), text: '${d.rows}, ${t('places')} ${d.rows * 3}', value: d.rows, min: 3, max: 9, onChanged: (v) => _set(() => d.rows = v)),
+              SectionTitle(t('gestures')),
+              if (d.view == AppView.page) ...[
+                SettingSlider(title: t('holdPhone'), text: _seconds(d.hold, 1), value: d.hold, min: 300, max: 2000, step: 100, onChanged: (v) => _set(() => d.hold = v)),
+                SettingSlider(title: t('tapGap'), text: _seconds(d.gap, 2), value: d.gap, min: 200, max: 600, step: 50, onChanged: (v) => _set(() => d.gap = v)),
+              ],
+              SettingSlider(title: t('rubTimes'), text: '${d.rub}', value: d.rub, min: 2, max: 12, onChanged: (v) => _set(() => d.rub = v)),
               SectionTitle(t('language')),
               for (var r = 0; r < 2; r++) ...[
                 if (r > 0) gap,
@@ -267,6 +282,11 @@ class _SettingsPageState extends State<SettingsPage> {
         ]),
       ),
     );
+  }
+
+  String _seconds(int ms, int digits) {
+    final s = (ms / 1000).toStringAsFixed(digits);
+    return '${d.lang == 'en' ? s : s.replaceAll('.', ',')} ${t('sec')}';
   }
 
   Widget _language(Metrics m, String code) =>

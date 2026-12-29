@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Связь — демо</title>
+<title>Связь — терминал СЕО</title>
 <meta name="claude:search" content="Интерактивное демо телефонного приложения быстрых контактов компании. Пять вкладок: уровень 2, уровень 3, родные, другое и избранное. Чёрный список по сетке: слева имя и номера, справа значки мессенджеров, вокруг каждого тонкая рамка. Долгий тап по имени открывает страницу редактуры, плюс добавляет контакт. Есть упрощённый вид: только плитки с именем и двумя номерами, по 3 в ряд. Есть вид «Одна страница» на весь экран и еженедельное предложение частых контактов.">
 <style>
 :root{color-scheme:dark;--b:#0d1014;--c:#151a20;--t:#e6eaef;--s:#98a1ac;--l:#2d343d;--a:#5aa5ff;--v:#20262e;--r:#ff8078;--q:6px;--bw:1.82px;--bo:.15;--w:2;--i:20px;--nw:400;--n:14px;--p:37px;--g:4px;--q2:11px;--e:15px}
@@ -99,6 +99,27 @@ main{padding:8px}
 .vo{padding-left:14px}.mi{width:44px;height:34px;flex:none;color:var(--s)}.vw[aria-pressed=true] .mi{color:var(--a)}
 .ed .rg{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;height:44px;color:var(--s)}.ed .rg input{height:30px;padding:0;border:0;background:none;accent-color:var(--a)}.ed .rg output{color:var(--t)}
 .pl{position:relative;overflow:hidden}.pl::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--a)}.pl.ho::after{width:100%;transition:width 1.7s linear .3s}
+.ot .ph{position:relative;overflow:hidden}.ot .ph::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--a)}.ot .ph.ho::after{width:100%;transition:width calc(var(--ht) - .25s) linear .25s}
+.ot.up{z-index:4;position:relative}.ot.up button{border:0;background:var(--v)!important;box-shadow:inset 0 0 0 var(--bw) var(--a)}.ot.up .ho::after{display:none}
+#gs{position:fixed;left:0;right:0;bottom:var(--sb,0px);z-index:4;max-width:440px;margin:auto;background:var(--c);border-top:1px solid var(--l);border-radius:16px 16px 0 0;padding:6px 12px 10px}
+#gs label,.ed .rg{font-size:13px}#gs label{display:grid;grid-template-columns:118px 1fr 48px;gap:10px;align-items:center;height:42px;color:var(--s)}
+#pad{position:fixed;inset:0;z-index:7;background:var(--b);display:flex;flex-direction:column}#pad[hidden]{display:none}
+#pad canvas{flex:1;min-height:0;width:100%;touch-action:none;display:block}
+#pad header{position:static;padding:10px 12px;font-size:15px;line-height:1.35}#pad header small{display:block;color:var(--s);font-size:13px}
+#pad footer{background:var(--c);border-top:1px solid var(--l);padding:8px 12px 12px;display:grid;gap:8px}
+#pad .st3{display:flex;align-items:center;gap:8px;font-size:14px}#pad .st3 span{flex:1}#pad .st3 b{min-width:28px;text-align:center;font-weight:500;font-size:17px}#pad .st3 .fr{width:48px;font-size:20px}
+#pad .fr{height:40px;box-shadow:inset 0 0 0 1px var(--l);font-size:13px}#pad .g3{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:6px}
+#gp{position:fixed;right:8px;bottom:calc(4px + var(--sb,0px));z-index:4;height:30px;padding:0 12px;border-radius:9px;background:var(--v);color:var(--a);box-shadow:inset 0 0 0 1px var(--a);font-size:13px}#gp[hidden]{display:none}
+#gs input{height:30px;padding:0;border:0;background:none;accent-color:var(--a)}#gs output{text-align:right;color:var(--t);font-variant-numeric:tabular-nums}
+#gs div{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px}#gs .fr{height:38px;box-shadow:inset 0 0 0 1px var(--l);font-size:13px}
+.kc .ph.cl,.sw.cl{background:oklch(var(--fl) var(--fc) var(--h));color:oklch(var(--il) var(--ic) var(--h));box-shadow:none}
+.kc .ph.cl:active{filter:brightness(1.25)}.ot .ph.cl::after{background:currentColor}
+.ot.up .ph.cl{background:oklch(var(--fl) var(--fc) var(--h))!important}
+.sw{height:var(--p);border-radius:var(--q2);display:grid;place-items:center;font-size:var(--i);color:var(--a);box-shadow:inset 0 0 0 var(--bw) rgb(255 255 255/var(--bo))}.sw svg{stroke-width:var(--w)}
+.sw[aria-pressed=true]{outline:2px solid var(--t);outline-offset:2px}.ed .g5.pal{gap:8px}
+#gs .seg{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}#gs .fr[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--a)}
+.dt{width:44px;flex:none;display:grid;grid-template-columns:repeat(2,20px);gap:3px;justify-content:center}.dt i{height:12px;border-radius:4px;background:oklch(var(--fl) var(--fc) var(--h))}
+.g3x{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--g)}.lv4{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--g);margin:6px 0;text-align:center}.lv4 small{display:block;margin-top:4px;color:var(--s);font-size:12px}.ed .rg.cr{grid-template-columns:112px 1fr 44px}.ed .rg.cr output{text-align:right}
 @media(prefers-reduced-motion:reduce){.nm.ho::after{transition:none}}
 </style></head><body>
 <header id="hh"><div class="se"><input id="q" type="search" placeholder="Поиск по всем" aria-label="Поиск по всем" autocomplete="off"><button id="ad" aria-label="Новый контакт"></button><button id="ge" aria-label="Настройки"></button></div><div id="tb" role="tablist"></div></header>
@@ -106,6 +127,7 @@ main{padding:8px}
 <main id="m"></main><div id="bt"><div id="st" aria-live="polite"></div>
 </div>
 <div id="one" hidden><div id="og"></div><button id="hd" aria-label="Удерживай 2 секунды, чтобы открыть настройки вида"><span>Держи 2 секунды: настройки</span></button></div>
+<div id="pad" hidden><header><span id="p-t">Потри здесь, как удобно</span><small id="p-s">Как будто счищаешь крошку. Потом подними палец</small></header><canvas id="p-c" aria-label="Поле для потирания"></canvas><footer><div class="st3"><span>Сколько раз ты потёр на самом деле?</span><button class="fr" data-p="-" aria-label="Меньше">−</button><b id="p-n">3</b><button class="fr" data-p="+" aria-label="Больше">+</button></div><div class="g3"><button class="fr" data-p="c">Стереть</button><button class="fr on" data-p="s" style="color:var(--a)">Скопировать</button><button class="fr" data-p="x">Закрыть</button></div></footer></div><div id="gs" hidden></div><button id="gp" hidden>Ползунки</button>
 <div class="sh" id="fq" role="dialog" aria-label="Частые контакты" hidden></div>
 <script>
 {
@@ -144,22 +166,38 @@ let P=L.map((x,i)=>({i,n:x[0],r:x[1],t:x[2],ph:[1,2].slice(0,x[3]).map(j=>'+993 
 const $=i=>document.getElementById(i),m=$('m');
 let my=[1,2,7,6,0,8,5,3,4,9],tab=0,q='',ac=null,ord=false,edt=null;
 try{const v=JSON.parse(localStorage.getItem('order'));if(Array.isArray(v))my=v.filter(i=>P[i])}catch(e){}
-const keep=()=>{try{localStorage.setItem('order',JSON.stringify(my))}catch(e){}};
+// Порядок людей один для всех видов: перетащил на Панели — так же стоят вкладки и избранное
+let or=null;try{or=JSON.parse(localStorage.getItem('all'))}catch(e){}
+if(!Array.isArray(or))or=[...my];
+function sync(){or=[...new Set(or)].filter(i=>P[i]);for(const p of P)if(p&&!or.includes(p.i))or.push(p.i);my.sort((a,b)=>or.indexOf(a)-or.indexOf(b));try{localStorage.setItem('all',JSON.stringify(or))}catch(e){}}
+// порядок поменяли в «Избранном»: избранные меняются местами между собой, остальные стоят
+function fill(){let n=0;or=or.map(i=>my.includes(i)?my[n++]:i)}
+const keep=()=>{sync();try{localStorage.setItem('order',JSON.stringify(my))}catch(e){}};
 const ico=n=>S[n];
-const btn=(p,k,c)=>`<button class="${c}" data-k="${k}" data-i="${p.i}" aria-label="${C[k][0]}: ${esc(p.n)}">${ico(C[k][1])}</button>`;
+// Цвета поля трубки: тон по кругу, поле и значок одного тона
+const HU=[[22,'Красный'],[70,'Оранжевый'],[100,'Жёлтый'],[130,'Салатовый'],[155,'Зелёный'],[235,'Голубой'],[262,'Синий'],[300,'Фиолетовый'],[350,'Розовый']];
+// свой цвет контакта (p.h) сильнее общего правила; «Без цвета» выключает все
+const hue=p=>X.m==='no'?null:p.h!=null?p.h:X.m==='lv'?[262,155,350,70][p.t]:HU[[6,1,4,8,5,2,7,0,3][(p.i<0?P.length:p.i)%9]][0];
+const TN={dark:{l:.32,d:6},light:{l:.82,d:4.5}};
+let X={v:'light',m:'lv',dark:{...TN.dark},light:{...TN.light}};try{const v=JSON.parse(localStorage.getItem('tone2'));if(v&&v.dark&&v.light)X=v}catch(e){}
+function tone(){const k=X[X.v],dk=X.v==='dark',il=Math.min(.95,Math.max(.12,k.l+(dk?1:-1)*k.d*.07)),D=document.documentElement.style;
+ D.setProperty('--fl',k.l);D.setProperty('--fc',dk?.065:.075);D.setProperty('--il',il);D.setProperty('--ic',dk?.145:.12);try{localStorage.setItem('tone2',JSON.stringify(X))}catch(e){}}
+tone();
+const btn=(p,k,c)=>`<button class="${c}${c&&hue(p)!==null?` cl" style="--h:${hue(p)}`:''}" data-k="${k}" data-i="${p.i}" aria-label="${C[k][0]}: ${esc(p.n)}">${ico(C[k][1])}</button>`;
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const card=p=>`<div class="kc ${p.c.length>8?"r3":""}"><div class="lf"><button class="nm" data-k="call" data-i="${p.i}">${esc(p.n)||'Имя'}</button>${p.ph.map((x,j)=>btn(p,j?'call2':'call',p.ph.length<2?'ph one':'ph')).join('')}</div><div class="w">${p.c.map(x=>btn(p,x.k,'')).join('')}</div></div>`;
 const cards=a=>a.length?`<div class="li">${a.map(card).join('')}</div>`:'<p class="mu">Ничего не найдено</p>';
 function stat(){if(!ac){$('st').innerHTML='';return}const n=esc(P[ac.i].n)+(ac.k==='call2'?', второй номер':'');$('st').innerHTML=`<div><span>${ac.m==='call'?'Вызов: '+n:ac.m==='sms'?'SMS: '+n:C[ac.k][0]+': '+n}</span><button id="en">${ac.m==='call'?'Завершить':'Закрыть'}</button></div>`}
 function draw(){
- const on=vw==='one'&&edt===null&&!setp;$('one').hidden=!on;$('hh').inert=m.inert=on;document.body.style.overflow=on?'hidden':'';if(on)page();
+ sync();
+ const on=vw==='one'&&edt===null&&!setp;$('one').hidden=!on;gsv(on);$('hh').inert=m.inert=on;document.body.style.overflow=on?'hidden':'';if(on)page();
  const sub=edt!==null||setp;$('hh').hidden=sub;$('hx').hidden=!sub;
  $('tb').innerHTML=T.map((x,i)=>`<button role="tab" data-t="${i}" aria-selected="${!q&&tab===i}">${x}</button>`).join('');
  let h;
  if(edt!==null){edit();return}
  if(setp){sett();return}
  if(q)h=cards(P.filter(p=>p&&p.n.toLowerCase().includes(q)));
- else if(tab<4)h=cards(P.filter(p=>p&&p.t===tab));
+ else if(tab<4)h=cards(or.map(i=>P[i]).filter(p=>p.t===tab));
  else if(!ord)h=`<div class="br"><span>Контактов: ${my.length}</span><button class="sb" data-a="ord">Изменить порядок</button></div>`+(my.length?cards(my.map(i=>P[i])):'<p class="mu">Добавь сюда первого человека</p>');
  else{const f=P.filter(p=>p&&!my.includes(p.i));h=`<div class="br"><span>Кто первый, тот наверху</span><button class="sb on" data-a="ord">Готово</button></div>`+my.map((i,j)=>`<div class="or"><span>${j+1}</span><span class="nn">${esc(P[i].n)}</span><button data-a="up" data-j="${j}" aria-label="Выше: ${esc(P[i].n)}">${ico('arrow-up')}</button><button data-a="dn" data-j="${j}" aria-label="Ниже: ${esc(P[i].n)}">${ico('arrow-down')}</button><button data-a="rm" data-j="${j}" aria-label="Убрать: ${esc(P[i].n)}">${ico('x')}</button></div>`).join('')+(f.length?`<div class="br" style="margin-top:14px">Добавить</div><div class="wr">${f.map(p=>`<button class="sb" data-a="add" data-j="${p.i}">+ ${esc(p.n)}</button>`).join('')}</div>`:'')}
  m.innerHTML=h;stat()
@@ -176,6 +214,7 @@ m.addEventListener('click',e=>{
   if(d.a==='ord'){ord=!ord;scrollTo(0,0)}
   if(d.a==='up'&&j>0)[my[j-1],my[j]]=[my[j],my[j-1]];
   if(d.a==='dn'&&j<my.length-1)[my[j+1],my[j]]=[my[j],my[j+1]];
+  if(d.a==='up'||d.a==='dn')fill();
   if(d.a==='rm')my.splice(j,1);
   if(d.a==='add')my.push(j);
   keep();draw();return}
@@ -191,17 +230,19 @@ addEventListener('pointermove',e=>{if(hb&&Math.hypot(e.clientX-x0,e.clientY-y0)>
 for(const v of['pointerup','pointercancel'])addEventListener(v,stop);
 document.addEventListener('contextmenu',e=>{if(e.target.closest('button'))e.preventDefault()});
 // Свайп вкладок: вправо (и вверх-вправо по дуге) следующая, влево (и вниз-влево) предыдущая
-let sx=0,sy=0,sw=0,one=false;
+let sx=0,sy=0,sw=0,one=false,rn=0;
 const side=(dx,dy)=>Math.abs(dy)<1.7*Math.abs(dx);
-m.addEventListener('touchstart',e=>{one=e.touches.length===1;sw=0;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
-m.addEventListener('touchmove',e=>{if(!one||setp||ord||edt!==null)return;const t=e.touches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(!sw&&Math.hypot(dx,dy)>6)sw=side(dx,dy)?1:2;if(sw===1&&e.cancelable)e.preventDefault()},{passive:false});
-m.addEventListener('touchend',e=>{if(setp)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(!one||ord||edt!==null||q||Math.abs(dx)<55||!side(dx,dy))return;const d=dx>0?1:-1,n=(tab+d+5)%5;go(n);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)m.animate([{transform:`translateX(${-60*d}px)`,opacity:.2},{transform:'none',opacity:1}],{duration:180,easing:'ease-out'})},{passive:true});
+m.addEventListener('touchstart',e=>{one=e.touches.length===1;sw=0;sx=e.touches[0].clientX;sy=e.touches[0].clientY;rubStart(sx,sy);rn=0},{passive:true});
+m.addEventListener('touchmove',e=>{if(!one||setp||ord||edt!==null)return;const t=e.touches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(!sw&&Math.hypot(dx,dy)>6)sw=side(dx,dy)?1:2;if(sw===1){if(e.cancelable)e.preventDefault();if(rubMove(t.clientX,t.clientY)){one=false;skip=true;stop();lift();openSet();return}if(ru)rn=Math.max(rn,ru.n)}},{passive:false});
+m.addEventListener('touchend',e=>{rubEnd();if(setp||rn>1)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(!one||ord||edt!==null||q||Math.abs(dx)<55||!side(dx,dy))return;const d=dx>0?1:-1,n=(tab+d+5)%5;go(n);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)m.animate([{transform:`translateX(${-60*d}px)`,opacity:.2},{transform:'none',opacity:1}],{duration:180,easing:'ease-out'})},{passive:true});
 m.style.minHeight='calc(100vh - 92px)';
 $('st').addEventListener('click',e=>{if(e.target.closest('#en')){ac=null;stat()}});
 $('tb').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.t)});
 $('q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();edt=null;draw();scrollTo(0,0)});
 // ---------- Страница редактуры ----------
-let setp=false;
+let setp=false,gsOn=true;
+function gsv(on){$('gs').hidden=!on||!gsOn;$('gp').hidden=!$('gs').hidden}
+let G={hold:1,gap:300,rub:5};try{const v=JSON.parse(localStorage.getItem('gest2'));if(v&&v.hold>0&&v.gap>0)G={...G,...v}}catch(e){}
 let D=null,D0='',ask='',more=false;
 
 function open(p){const f=p?my.includes(p.i):vw!=='one'&&tab===4;D=p?JSON.parse(JSON.stringify({...p,f})):{i:-1,n:'',r:'',t:vw!=='one'&&tab<4?tab:3,ph:[''],c:[{k:'sms',v:'n1'}],f};D0=JSON.stringify(D);ask='';more=false;ac=null;ord=false;edt=D.i;draw();scrollTo(0,0)}
@@ -216,6 +257,7 @@ function edit(){
  m.innerHTML=`<div class="ed"><h3 style="margin-top:6px">Так будет на главном экране</h3><div class="pv" id="pv" inert></div>
 <h3>Человек</h3><div class="col">${D.i<0?`<button class="fr" data-e="book">${ico('address-book')}Взять из телефонной книги</button>`:''}<input class="in" id="f-n" value="${esc(D.n)}" placeholder="Имя" aria-label="Имя" aria-describedby="e-n" autocomplete="off"><input class="in" id="f-r" value="${esc(D.r)}" placeholder="Должность" aria-label="Должность" autocomplete="off"></div><div class="er" id="e-n" aria-live="polite"></div>
 <h3>Телефоны</h3><div class="col"><input class="in" id="f-0" data-p="0" type="tel" value="${esc(D.ph[0])}" placeholder="Номер 1" aria-label="Номер 1" aria-describedby="e-p">${D.ph.length>1?`<div class="rp"><input class="in" id="f-1" data-p="1" type="tel" value="${esc(D.ph[1])}" placeholder="Номер 2" aria-label="Номер 2"><button class="fr" data-e="p-" aria-label="Убрать номер 2">${ico('x')}</button></div>`:`<button class="fr" data-e="p+">${ico('plus')}Второй номер</button>`}</div><div class="er" id="e-p" aria-live="polite"></div>
+<h3>Цвет трубки</h3><div class="g5 pal">${HU.map(([h,n])=>`<button class="sw cl" style="--h:${h}" data-e="h" data-h="${h}" aria-pressed="${D.h===h}" aria-label="${n}">${ico('phone')}</button>`).join('')}<button class="sw" style="font-size:13px" data-e="h" data-h="null" aria-pressed="${D.h==null}" aria-label="Общий цвет из настроек">Общий</button></div>
 <h3>Вкладка</h3><div class="col"><div class="t2">${T.slice(0,4).map((x,j)=>`<button class="fr" data-e="t" data-j="${j}" aria-pressed="${D.t===j}">${x}</button>`).join('')}</div><button class="fr" data-e="f" aria-pressed="${D.f}">${ico('star')}Показывать в избранном</button></div>
 <button class="fr mo" data-e="m" aria-pressed="${more}" style="margin-top:20px">Мессенджеры и другие значки</button><div class="adv ${more?'op':''}"><h3>Значки</h3><div class="g5">${Z.map(k=>`<button class="fr" data-e="c" data-c="${k}" aria-pressed="${D.c.some(x=>x.k===k)}" aria-label="${C[k][0]}">${ico(C[k][1])}</button>`).join('')}</div>
 ${D.c.length?`<h3>Куда ведёт значок и порядок</h3><div class="col">${D.c.map((x,j)=>`<div class="rw">${ico(C[x.k][1])}${val(x,j)}<button class="fr" data-e="u" data-j="${j}" aria-label="Выше: ${C[x.k][0]}">${ico('arrow-up')}</button><button class="fr" data-e="x" data-j="${j}" aria-label="Убрать: ${C[x.k][0]}">${ico('x')}</button></div>`).join('')}</div>`:''}</div>
@@ -227,7 +269,7 @@ function save(){
  $('e-n').textContent=n?'':'Впиши имя';$('e-p').textContent=ph.length?'':'Нужен хотя бы один номер';
  if(!n||!ph.length){const e=$(n?'f-0':'f-n');e.focus({preventScroll:true});e.scrollIntoView({block:'center'});return}
  const i=D.i<0?P.length:D.i;
- P[i]={i,n,r:D.r.trim(),t:D.t,ph,c:D.c.map(x=>({k:x.k,v:x.v==='n2'&&ph.length<2?'n1':x.v}))};
+ P[i]={i,n,r:D.r.trim(),t:D.t,h:D.h,ph,c:D.c.map(x=>({k:x.k,v:x.v==='n2'&&ph.length<2?'n1':x.v}))};
  if(D.f&&!my.includes(i))my.push(i);if(!D.f)my=my.filter(x=>x!==i);
  if(tab!==4||!D.f)tab=D.t;q='';$('q').value='';keep();close()}
 function onE(e){
@@ -239,7 +281,7 @@ function onE(e){
  if(a==='book'){D.n='Контакт '+(P.length+1);D.ph[0]='+993 00 000071'}
  if(a==='p+')D.ph.push('');
  if(a==='p-'){D.ph.length=1;D.c.forEach(x=>{if(x.v==='n2')x.v='n1'})}
- if(a==='t')D.t=j;if(a==='f')D.f=!D.f;
+ if(a==='h')D.h=b.dataset.h==='null'?null:+b.dataset.h;if(a==='t')D.t=j;if(a==='f')D.f=!D.f;
  if(a==='c'){const k=b.dataset.c,z=D.c.findIndex(x=>x.k===k);z>-1?D.c.splice(z,1):D.c.push({k,v:BY.includes(k)?'n1':''})}
  if(a==='x')D.c.splice(j,1);
  if(a==='m')more=!more;
@@ -254,10 +296,10 @@ m.addEventListener('input',e=>{if(edt===null)return;const t=e.target,d=t.dataset
  if(d.s){D.c[d.s].v=t.value;const y=scrollY;edit();scrollTo(0,y);return}
  pv()});
 $('ad').innerHTML=ico('plus');$('ad').addEventListener('click',()=>open(null));
-const room=()=>{m.style.paddingBottom=$('bt').offsetHeight+12+'px'};
+const room=()=>{document.documentElement.style.setProperty('--sb',$('bt').offsetHeight+'px');m.style.paddingBottom=$('bt').offsetHeight+12+'px'};
 new ResizeObserver(room).observe($('bt'));
 // ---------- Три вида: продвинутый, упрощённый, одна страница ----------
-let vw='one';try{vw={adv:'adv',sm:'sm',one:'one'}[localStorage.getItem('view')]||'one'}catch(e){}
+let vw='one';
 // Среднее между продвинутым и упрощённым: рамка 5/15, значки 1.8/20.5, имя 400/14, высота 37, зазор 3.5, углы 11, вбок 4, между рядами 13.5
 const MD={p:37,g:3.5,q:11,i:20.5,n:14,gx:4,gy:13.5};
 let rows=8;try{const v=+localStorage.getItem('rows');if(v>=3&&v<=9)rows=v}catch(e){}
@@ -269,7 +311,7 @@ function metrics(){
 addEventListener('resize',metrics);
 function page(){
  metrics();
- const N=rows*3,a=my.map(i=>P[i]).concat(P.filter(p=>p&&!my.includes(p.i))).slice(0,N);
+ const N=rows*3,a=or.map(i=>P[i]).slice(0,N);
  $('og').style.cssText=`grid-template-columns:repeat(3,minmax(0,1fr));gap:${MD.gy}px ${MD.gx}px;grid-template-rows:repeat(${rows},minmax(0,1fr))`;
  $('og').innerHTML=a.map(p=>`<div class="kc ot" style="gap:${MD.g}px;grid-template-rows:repeat(2,minmax(0,1fr))"><button class="nm" data-k="call" data-i="${p.i}">${esc(p.n)}</button>${p.ph.map((x,j)=>btn(p,j?'call2':'call',p.ph.length<2?'ph one':'ph')).join('')}</div>`).join('')+(a.length<N?`<button class="pl" data-a="new" aria-label="Новый контакт">${ico('plus')}</button>`:'');
  try{localStorage.setItem('rows',rows)}catch(e){}
@@ -279,45 +321,125 @@ function look(){metrics();document.documentElement.classList.toggle('sm',vw!=='a
 // ---------- Настройки: виды экрана спрятаны здесь ----------
 const NS=[['Карточки','Плитки','Панель'],['Полный','Компактный','Пульт'],['Pro','Lite','Dial']];
 const VD={adv:'Имя, номера и мессенджеры',sm:'Только имя и номера, со вкладками',one:'Все на одном экране, без вкладок'};
-let ns=0,vo=false,lg='Русский',sg=true;
+let ns=0,vo=false,co=false,lg='Русский',sg=true;
 const VK=['adv','sm','one'],box=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5"/>`;
 const T3=y=>[0,15,30].map(x=>box(x+.5,y,13,5)+box(x+.5,y+6.5,6,5)+box(x+7.5,y+6.5,6,5)).join('');
 const MI={adv:[0,17].map(y=>box(.5,y+1,13,6)+box(.5,y+8.5,13,6)+[15,22.5,30,37.5].map(x=>box(x,y+1,6,6)).join('')).join(''),sm:'<path d="M1 3.5h42" stroke-dasharray="6 3"/>'+T3(9)+T3(22),one:T3(0.8)+T3(20.5)};
 const mini=k=>`<svg class="mi" viewBox="0 0 44 34" fill="none" stroke="currentColor" aria-hidden="true">${MI[k]}</svg>`;
+const VM={all:'Разные',lv:'По уровням',no:'Без цвета'},VT={dark:'Тёмное поле',light:'Светлое поле'};
 function sett(){
+ const k=X[X.v],dk=X.v==='dark',seg=(a,o)=>Object.entries(o).map(([v,t])=>`<button class="fr" data-s="x" data-a="${a}" data-k="${v}" aria-pressed="${X[a]===v}">${t}</button>`).join('');
  $('eh').innerHTML=`<button data-s="back" aria-label="Назад">${ico('arrow-left')}</button><span>Настройки</span><span></span>`;
  const c=VK.indexOf(vw),btn=(t,a,on,i)=>`<button class="fr" data-s="${a}"${on===undefined?'':` aria-pressed="${on}"`}>${i?ico(i):''}${t}</button>`;
- m.innerHTML=`<div class="ed"><h3 style="margin-top:6px">Экран</h3><div class="col"><button class="vw" data-s="vo" aria-expanded="${vo}">${mini(vw)}<b>Вид экрана<small>${NS[ns][c]}</small></b>${ico('chevron-down')}</button>${vo?`<div class="col vo">${VK.map((k,i)=>`<button class="vw" data-s="v" data-k="${k}" aria-pressed="${k===vw}">${mini(k)}<b>${NS[ns][i]}<small>${VD[k]}</small></b></button>`).join('')}</div>`:''}</div>
-${vw==='one'?`<label class="rg">Рядов вниз<input type="range" id="r-r" min="3" max="9" step="1" value="${rows}" aria-label="Рядов вниз"><output id="o-r">${rows}, мест ${rows*3}</output></label>`:''}
+ m.innerHTML=`<div class="ed"><h3 style="margin-top:6px">Экран</h3><div class="col"><button class="vw" data-s="vo" aria-expanded="${vo}">${mini(vw)}<b>Вид экрана<small>${NS[ns][c]}</small></b>${ico('chevron-down')}</button>${vo?`<div class="col vo">${VK.map((k,i)=>`<button class="vw" data-s="v" data-k="${k}" aria-pressed="${k===vw}">${mini(k)}<b>${NS[ns][i]}<small>${VD[k]}</small></b></button>`).join('')}</div>`:''}${vw==='one'?`<label class="rg">Рядов вниз<input type="range" id="r-r" min="3" max="9" step="1" value="${rows}" aria-label="Рядов вниз"><output id="o-r">${rows}, мест ${rows*3}</output></label>`:''}<button class="vw" data-s="co" aria-expanded="${co}"><span class="dt">${X.m==='no'?'':[262,155,350,70].map(h=>`<i style="--h:${h}"></i>`).join('')}</span><b>Цвет трубки<small>${VM[X.m]}${X.m==='no'?'':', '+VT[X.v].toLowerCase()}</small></b>${ico('chevron-down')}</button>${co?`<div class="col vo"><div class="g3x">${seg('m',VM)}</div>${X.m==='no'?'':`<div class="lv4">${(X.m==='lv'?[262,155,350,70]:[262,70,155,350]).map((h,i)=>`<div><span class="sw cl" style="--h:${h}">${ico('phone')}</span>${X.m==='lv'?`<small>${T[i]}</small>`:''}</div>`).join('')}</div><div class="t2">${seg('v',VT)}</div><label class="rg cr">Яркость поля<input type="range" id="x-l" min="${dk?.2:.6}" max="${dk?.5:.95}" step="0.01" value="${k.l}"><output>${Math.round(k.l*100)}</output></label><label class="rg cr">${dk?'Значок светлее':'Значок темнее'}<input type="range" id="x-d" min="2" max="9" step="0.5" value="${k.d}"><output>${String(k.d).replace('.',',')} т.</output></label><button class="fr" data-s="xr">Вернуть как было</button>`}</div>`:''}</div>
 <h3>Язык</h3><div class="t2">${['Русский','Türkmençe','English','Oʻzbekcha'].map(x=>`<button class="fr" data-s="lg" data-k="${x}" aria-pressed="${x===lg}">${x}</button>`).join('')}</div>
 <h3>Частые контакты</h3><div class="col">${btn('Предлагать раз в неделю','sg',sg)}${btn('Показать сейчас','fq',undefined,'phone')}</div>
 <h3>Резервная копия</h3><div class="col">${btn('Сохранить в файл','no',undefined,'arrow-down')}${btn('Восстановить из файла','no',undefined,'arrow-up')}</div></div>`}
-function openSet(){setp=true;vo=false;ac=null;draw();scrollTo(0,0)}
+function openSet(){setp=true;vo=co=false;ac=null;draw();scrollTo(0,0)}
 function onS(e){
  const b=e.target.closest('[data-s]');if(!b||!setp)return;const a=b.dataset.s,k=b.dataset.k,y=scrollY;
  if(a==='back'){setp=false;look();draw();scrollTo(0,0);return}
  if(a==='fq'){freq();return}
+ if(a==='gs'){gsOn=true;setp=false;look();draw();return}
  if(a==='no'){$('st').innerHTML='<div><span>В демо файлов нет, в приложении это работает</span></div>';setTimeout(()=>{$('st').innerHTML=''},2200);return}
- if(a==='vo')vo=!vo;if(a==='v'){vw=k;vo=false;look()}if(a==='lg')lg=k;if(a==='sg')sg=!sg;if(a==='ns'){ns=+k;try{localStorage.setItem('names',ns)}catch(e){}}
+ if(a==='co')co=!co;if(a==='x'){X[b.dataset.a]=k;tone()}if(a==='xr'){X[X.v]={...TN[X.v]};tone()}if(a==='vo')vo=!vo;if(a==='v'){vw=k;vo=false;look()}if(a==='lg')lg=k;if(a==='sg')sg=!sg;if(a==='ns'){ns=+k;try{localStorage.setItem('names',ns)}catch(e){}}
  draw();scrollTo(0,y)}
 m.addEventListener('click',onS);$('eh').addEventListener('click',onS);
-m.addEventListener('input',e=>{if(e.target.id==='r-r'){rows=+e.target.value;$('o-r').textContent=rows+', мест '+rows*3;metrics();try{localStorage.setItem('rows',rows)}catch(x){}}});
+m.addEventListener('input',e=>{const t=e.target;if(t.id==='x-l'||t.id==='x-d'){X[X.v][t.id==='x-l'?'l':'d']=+t.value;t.nextElementSibling.textContent=t.id==='x-l'?Math.round(t.value*100):String(+t.value).replace('.',',')+' т.';tone();return}if(e.target.id==='r-r'){rows=+e.target.value;$('o-r').textContent=rows+', мест '+rows*3;metrics();try{localStorage.setItem('rows',rows)}catch(x){}}});
 $('ge').innerHTML=ico('settings');$('ge').addEventListener('click',openSet);
 // Одна страница: короткий тап сразу звонит, имя 2 секунды — редактура, отпустил раньше — ничего, плюс — новый контакт
 let ot=null,od=0,ob=null,oskip=false;
 // пока палец не отпущен, открывшаяся страница не принимает нажатия
 function lift(){const E=document.documentElement;E.style.pointerEvents='none';const f=()=>{removeEventListener('pointerup',f);removeEventListener('pointercancel',f);setTimeout(()=>E.style.pointerEvents='',350)};addEventListener('pointerup',f);addEventListener('pointercancel',f)}
+// Имя: тап звонит сразу, 2 секунды — редактура. Плюс: 2 секунды — новый контакт.
+// Трубка: тап — звонок, два тапа — SMS, удержание — перенести человека.
+let dr=null,gx0=0,gy0=0,mv=false,pt=null,pk='';
 const oend=()=>{clearTimeout(ot);if(ob){ob.classList.remove('ho');ob=null}};
-$('og').addEventListener('pointerdown',e=>{oend();oskip=false;od=Date.now();const b=e.target.closest('.nm,.pl');if(!b)return;ob=b;b.classList.add('ho');ot=setTimeout(()=>{oskip=true;const i=+b.dataset.i,nw=b.dataset.a==='new';oend();lift();open(nw?null:P[i])},2000)});
-for(const v of['pointerup','pointercancel','pointerleave'])$('og').addEventListener(v,oend);
-$('og').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||oskip)return;if(b.dataset.a==='new'){if(!e.detail)open(null);return}if(e.detail&&b.classList.contains('nm')&&Date.now()-od>600)return;act(+b.dataset.i,b.dataset.k,'call')});
+$('og').addEventListener('pointerdown',e=>{
+ if(dr)return;oend();oskip=false;mv=false;od=Date.now();gx0=e.clientX;gy0=e.clientY;
+ const b=e.target.closest('button');if(!b)return;ob=b;const id=e.pointerId;
+ if(b.classList.contains('ph')){$('og').style.setProperty('--ht',G.hold*1000+'ms');b.classList.add('ho');ot=setTimeout(()=>{oskip=true;oend();pick(b.closest('.ot'),id)},G.hold*1000);return}
+ b.classList.add('ho');ot=setTimeout(()=>{oskip=true;const i=+b.dataset.i,nw=b.dataset.a==='new';oend();lift();open(nw?null:P[i])},2000)});
+function pick(t,id){clearTimeout(pt);pt=null;ac=null;stat();dr={t,id,x:gx0,y:gy0,ox:t.offsetLeft,oy:t.offsetTop};t.classList.add('up');t.style.transition='none';t.style.transform='scale(1.06)';try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function dragTo(x,y){
+ const {t}=dr,og=$('og'),R=og.getBoundingClientRect(),K=[...og.querySelectorAll('.ot')],w=R.width/3,h=(R.height+MD.gy)/rows;
+ const c=Math.min(2,Math.max(0,Math.floor((x-R.left)/w))),q=Math.min(rows-1,Math.max(0,Math.floor((y-R.top)/h))),to=Math.min(K.length-1,q*3+c),from=K.indexOf(t);
+ if(to!==from){
+  const was=new Map(K.map(k=>[k,k.getBoundingClientRect()]));
+  // переставляем соседей, а не саму плитку, чтобы палец её не потерял
+  if(to>from)for(let n=from+1;n<=to;n++)og.insertBefore(K[n],t);else{let a=t;for(let n=from-1;n>=to;n--){og.insertBefore(K[n],a.nextSibling);a=t}}
+  if(!calm)for(const k of K)if(k!==t){const a=was.get(k),b=k.getBoundingClientRect();if(a.left!==b.left||a.top!==b.top)k.animate([{transform:`translate(${a.left-b.left}px,${a.top-b.top}px)`},{transform:'none'}],{duration:170,easing:'ease-out'})}
+ }
+ t.style.transform=`translate(${x-dr.x+dr.ox-t.offsetLeft}px,${y-dr.y+dr.oy-t.offsetTop}px) scale(1.06)`}
+function drop(ok){const {t}=dr;dr=null;
+ if(ok){const ids=[...$('og').querySelectorAll('.ot .nm')].map(b=>+b.dataset.i);or=ids.concat(or.filter(i=>!ids.includes(i)));keep()}
+ const end=()=>{if(!dr&&!$('one').hidden)page()};if(calm){end();return}t.style.transition='transform .15s ease-out';t.style.transform='none';setTimeout(end,160)}
+addEventListener('pointermove',e=>{if(dr){if(e.pointerId===dr.id)dragTo(e.clientX,e.clientY);return}if(ob&&Math.hypot(e.clientX-gx0,e.clientY-gy0)>12){mv=true;oend()}});
+addEventListener('pointerup',e=>{if(dr&&e.pointerId===dr.id)drop(true);else oend()});
+addEventListener('pointercancel',e=>{if(dr&&e.pointerId===dr.id)drop(false);else oend()});
+$('og').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||oskip||mv)return;
+ if(b.dataset.a==='new'){if(!e.detail)open(null);return}
+ const long=e.detail&&Date.now()-od>Math.min(600,G.hold*1000);if(long)return;
+ const i=+b.dataset.i,k=b.dataset.k;
+ if(b.classList.contains('nm')){act(i,k,'call');return}
+ const id=i+k;if(pt&&pk===id){clearTimeout(pt);pt=null;act(i,k,'sms');return}
+ clearTimeout(pt);pk=id;pt=setTimeout(()=>{pt=null;act(i,k,'call')},G.gap)});
+// Потереть экран: движения туда-сюда в любую сторону, прямо, дугой или кругами. Каждое движение в одну сторону — один раз.
+// Движение длится, пока палец уходит от его начала. Пошёл назад — движение закончилось в самой дальней точке.
+const RUB={min:18,back:10,rest:1500};
+let ru=null;
+function rubStart(x,y){ru={sx:x,sy:y,fx:x,fy:y,far:0,n:0,t:Date.now(),lx:x,ly:y}}
+function rubEnd(){const n=ru?ru.n:0;ru=null;return n}
+/** Возвращает true, когда натёрли сколько нужно. Скорость не важна, только палец не должен замереть. */
+function rubMove(x,y){
+ if(!ru)return false;const now=Date.now(),d=ru;
+ if(Math.hypot(x-d.lx,y-d.ly)>=2){if(now-d.t>RUB.rest){rubStart(x,y);return false}d.t=now;d.lx=x;d.ly=y}
+ const away=Math.hypot(x-d.sx,y-d.sy);
+ if(away>d.far){d.far=away;d.fx=x;d.fy=y}
+ else if(d.far>=RUB.min&&d.far-away>Math.max(RUB.back,d.far*.25)){
+  d.n++;d.sx=d.fx;d.sy=d.fy;if(d.turn)d.turn(d.sx,d.sy);d.far=Math.hypot(x-d.sx,y-d.sy);d.fx=x;d.fy=y}
+ const got=d.n+(d.far>=RUB.min?1:0),need=G.rub;
+ if(got<need)return false;
+ rubEnd();try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}return true}
+$('og').addEventListener('pointerdown',e=>{if(e.isPrimary&&!dr)rubStart(e.clientX,e.clientY)});
+addEventListener('pointermove',e=>{if(dr||vw!=='one'||!e.isPrimary||!$('pad').hidden){return}if(rubMove(e.clientX,e.clientY)){oend();mv=true;lift();openSet()}});
+for(const v of['pointerup','pointercancel'])addEventListener(v,()=>{if(vw==='one')rubEnd()});
+// Поле, где видно, как считается потирание
+let rec=[],mine=3,pd=false;
+const pc=$('p-c'),px=pc.getContext('2d');
+function pdraw(){
+ const d=devicePixelRatio||1,w=pc.clientWidth,h=pc.clientHeight;if(pc.width!==Math.round(w*d)||pc.height!==Math.round(h*d)){pc.width=Math.round(w*d);pc.height=Math.round(h*d)}
+ px.setTransform(d,0,0,d,0,0);px.clearRect(0,0,w,h);px.lineWidth=3;px.lineCap=px.lineJoin='round';px.strokeStyle='#5aa5ff';
+ for(const g of rec){px.beginPath();g.p.forEach((q,i)=>i?px.lineTo(q[0],q[1]):px.moveTo(q[0],q[1]));px.stroke();
+  px.font='500 13px system-ui';for(const q of g.k){px.fillStyle='#e6eaef';px.beginPath();px.arc(q[0],q[1],4,0,7);px.fill()}}
+ const n=rec.reduce((a,g)=>a+g.n,0);
+ $('p-t').textContent=rec.length?`Насчитал раз: ${n}`:'Потри здесь, как удобно';
+ $('p-s').textContent=rec.length?'Белые точки: где палец повернул. Скорость не важна':'Как будто счищаешь крошку. Потом подними палец'}
+pc.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;pd=true;try{pc.setPointerCapture(e.pointerId)}catch(x){}rubStart(e.offsetX,e.offsetY);const g={p:[[e.offsetX,e.offsetY,0]],k:[],n:0,t:e.timeStamp};ru.turn=(x,y)=>g.k.push([x,y]);rec.push(g);if(rec.length>5)rec.shift();pdraw()});
+pc.addEventListener('pointermove',e=>{if(!pd)return;const g=rec[rec.length-1],R=pc.getBoundingClientRect(),keepN=G.rub;G.rub=999;
+ for(const c of e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e]){const x=c.clientX-R.left,y=c.clientY-R.top;g.p.push([x,y,c.timeStamp-g.t]);const f=ru.turn;rubMove(x,y);ru.turn=f}
+ G.rub=keepN;g.n=ru.n+(ru.far>=RUB.min?1:0);pdraw()});
+for(const v of['pointerup','pointercancel'])pc.addEventListener(v,()=>{pd=false;ru=null});
+function pcode(){return 'ПОТИРАНИЕ '+mine+' | '+rec.map(g=>{const o=[];let l=null;g.p.forEach((q,i)=>{if(!l||i===g.p.length-1||Math.hypot(q[0]-l[0],q[1]-l[1])>=3){o.push(q.map(Math.round).join(','));l=q}});return g.n+':'+o.join(' ')}).join(' / ')}
+$('pad').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const a=b.dataset.p;
+ if(a==='-'||a==='+'){mine=Math.min(20,Math.max(1,mine+(a==='+'?1:-1)));$('p-n').textContent=mine}
+ if(a==='c'){rec=[];pdraw()}if(a==='x')$('pad').hidden=true;
+ if(a==='s'){const ok=t=>{b.textContent=t;setTimeout(()=>b.textContent='Скопировать',2200)};if(!rec.length){ok('Сначала потри');return}try{navigator.clipboard.writeText(pcode()).then(()=>ok('Готово'),()=>ok('Пришли скриншот'))}catch(x){ok('Пришли скриншот')}}});
+// ползунки жестов
+const gt=()=>{$('g-n').value=G.rub;$('o-n').textContent=G.rub;$('g-h').value=G.hold;$('o-h').textContent=G.hold.toFixed(1)+' с';$('g-g').value=G.gap;$('o-g').textContent=(G.gap/1000).toFixed(2)+' с';try{localStorage.setItem('gest2',JSON.stringify(G))}catch(e){}};
+$('gs').innerHTML=`<section id="gj"><label>Держать трубку<input type="range" id="g-h" min="0.3" max="2" step="0.1" aria-label="Сколько держать трубку для переноса"><output id="o-h"></output></label><label>Пауза двух тапов<input type="range" id="g-g" min="200" max="600" step="50" aria-label="Пауза между двумя тапами"><output id="o-g"></output></label><label>Потереть, раз<input type="range" id="g-n" min="2" max="12" step="1" aria-label="Сколько раз потереть экран, чтобы открыть настройки"><output id="o-n"></output></label><div><button class="fr" id="g-p" style="color:var(--a);grid-column:1/-1">Поле: нарисовать, как я тру</button></div></section><div><button class="fr" id="g-r">Сбросить</button><button class="fr" id="g-x">Свернуть</button></div>`;
+$('gs').addEventListener('input',e=>{if(e.target.id==='g-h')G.hold=+e.target.value;else if(e.target.id==='g-n')G.rub=+e.target.value;else G.gap=+e.target.value;gt()});
+$('g-p').addEventListener('click',()=>{rec=[];$('pad').hidden=false;pdraw()});
+$('g-r').addEventListener('click',()=>{G={hold:1,gap:300,rub:5};gt()});$('g-x').addEventListener('click',()=>{gsOn=false;gsv(true)});
+$('gp').addEventListener('click',()=>{gsOn=true;if(vw==='one'&&!setp&&edt===null){gsv(true);return}if(edt!==null)return close();setp=false;vw='one';look();draw()});gt();
 document.getElementById('one').addEventListener('contextmenu',e=>e.preventDefault());
 let hh=null;const hs=()=>{clearTimeout(hh);$('hd').classList.remove('ho')},ho1=()=>{hs();openSet()},guard=lift;
 $('hd').addEventListener('pointerdown',()=>{hs();$('hd').classList.add('ho');hh=setTimeout(()=>{guard();ho1()},2000)});
 for(const v of['pointerup','pointercancel','pointerleave'])$('hd').addEventListener(v,hs);
 $('hd').addEventListener('click',e=>{if(e.detail===0)ho1()});
 // ---------- Частые контакты раз в неделю (числа звонков придуманы для демо) ----------
-const Q=[{i:10,k:14},{n:'Контакт 34',ph:['+993 00 0000081'],k:11},{i:12,k:9},{n:'Контакт 35',ph:['+993 00 0000091','+993 00 0000092'],k:6}];
+const Q=[{i:10,k:14},{n:'Контакт 14',ph:['+993 00 0000081'],k:11},{i:12,k:9},{n:'Контакт 15',ph:['+993 00 0000091','+993 00 0000092'],k:6}];
 const calls=k=>k+(k%10===1&&k%100!==11?' звонок':k%10>1&&k%10<5&&(k%100<10||k%100>20)?' звонка':' звонков');
 function freq(){
  const a=Q.filter(x=>x.st||x.i===undefined||P[x.i]&&!my.includes(x.i)),w=a.filter(x=>!x.st);

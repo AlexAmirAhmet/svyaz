@@ -126,6 +126,25 @@ class _EditPageState extends State<EditPage> {
     });
   }
 
+  /// Только номер: имя и второй номер остаются как были.
+  Future<void> _pickInto(TextEditingController phone) async {
+    final p = await Phone.pickPhone();
+    if (p == null || !mounted) return;
+    setState(() {
+      phone.text = p.phone;
+      if (_name.text.trim().isEmpty) {
+        _name.text = p.name;
+        _nameError = null;
+      }
+      _phoneError = null;
+    });
+  }
+
+  Widget _book(TextEditingController phone, String title) => SizedBox(
+        width: 40,
+        child: FrameButton(m: m, icon: 'address-book', label: '${t('phoneBook')}: $title', color: AppColors.blue, onTap: () => _pickInto(phone)),
+      );
+
   @override
   Widget build(BuildContext context) => PopScope(
         canPop: false,
@@ -190,11 +209,17 @@ class _EditPageState extends State<EditPage> {
       _input(_role, t('role'), key: const Key('role')),
       if (_nameError != null) _error(_nameError!),
       SectionTitle(t('phones')),
-      _input(_phone1, t('phone1'), key: const Key('phone1'), phone: true, onChanged: () => _phoneError = null),
+      Row(children: [
+        Expanded(child: _input(_phone1, t('phone1'), key: const Key('phone1'), phone: true, onChanged: () => _phoneError = null)),
+        const SizedBox(width: Metrics.side),
+        _book(_phone1, t('phone1')),
+      ]),
       gap,
       if (_second)
         Row(children: [
           Expanded(child: _input(_phone2, t('phone2'), key: const Key('phone2'), phone: true)),
+          const SizedBox(width: Metrics.side),
+          _book(_phone2, t('phone2')),
           const SizedBox(width: Metrics.side),
           SizedBox(
             width: 40,

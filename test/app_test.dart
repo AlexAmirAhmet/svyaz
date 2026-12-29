@@ -425,6 +425,21 @@ void main() {
     expect([d.hold, d.gap, d.rub], [1000, 300, 5]);
   });
 
+  testWidgets('второй номер берётся из телефонной книги, имя не меняется', (tester) async {
+    answers['pickPhone'] = (_) => {'name': 'Другое имя', 'phone': '+993 00 000999'};
+    await start(tester, sample()..view = AppView.page);
+    await hold(tester, cell('Звонок: Контакт 4'), const Duration(milliseconds: 2100));
+    expect(cell('Взять из телефонной книги: Номер 2'), findsNothing);
+    await tester.tap(cell('Второй номер'));
+    await tester.pumpAndSettle();
+    await tester.tap(cell('Взять из телефонной книги: Номер 2'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Сохранить'));
+    await tester.pumpAndSettle();
+    expect(saved().byId(4)!.name, 'Контакт 4');
+    expect(saved().byId(4)!.phones, ['+993 00 000041', '+993 00 000999']);
+  });
+
   testWidgets('порядок избранного и поиск', (tester) async {
     await start(tester, sample());
     await tester.tap(find.text('Избранное'));
